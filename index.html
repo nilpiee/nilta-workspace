@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nilta's Workspace // Daily Hub</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Identity Services (for nilta.haris@99.co access lock) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F8F9FB',
+            surface: '#FFFFFF',
+            backlog: { bg: '#F1F3F5', border: '#E2E8F0', text: '#475569' },
+            selected: { bg: '#F3E8FF', border: '#E9D5FF', text: '#6B21A8' },
+            progress: { bg: '#FFEDD5', border: '#FED7AA', text: '#9A3412' },
+            done: { bg: '#DCFCE7', border: '#BBF7D0', text: '#166534' },
+            notepad: { bg: '#FEF9C3', border: '#FDE047', text: '#854D0E' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8F9FB;
+      color: #1E293B;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Lined notepad effect for Quick Brain Dump */
+    .lined-paper {
+      background-image: linear-gradient(to bottom, transparent 31px, rgba(202, 138, 4, 0.14) 32px);
+      background-size: 100% 32px;
+    }
+    .kanban-dropzone.drag-over {
+      outline: 2px dashed #8B5CF6;
+      outline-offset: -4px;
+      background-color: rgba(243, 232, 255, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden antialiased selection:bg-purple-200 selection:text-purple-900">
+
+  <!-- GOOGLE ACCOUNT ACCESS GATE (Allowed ONLY for nilta.haris@99.co) -->
+  <div id="auth-lock-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-[#F8F9FB] via-[#F3E8FF]/60 to-[#E0F2FE]/60 flex items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur rounded-3xl border border-slate-200/90 shadow-xl w-full max-w-md p-7 text-center space-y-5">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-100 to-indigo-100 border border-purple-200 flex items-center justify-center text-purple-700 mx-auto shadow-xs">
+        <i data-lucide="shield-check" class="w-7 h-7"></i>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">Nilta's Private Workspace</h2>
+        <p class="text-xs text-slate-500 mt-1">Akses dibatasi khusus untuk akun Google resmi Nilta:</p>
+        <div class="flex flex-wrap items-center justify-center gap-1.5 mt-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-xs font-semibold text-purple-800">
+            <i data-lucide="lock" class="w-3 h-3"></i>
+            <span>nilta.haris@99.co</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-xs font-semibold text-purple-800">
+            <i data-lucide="lock" class="w-3 h-3"></i>
+            <span>niltaharis@gmail.com</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="auth-error-banner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"></div>
+
+      <!-- Real Google Sign-In Button Container (renders when Google Client ID is set) -->
+      <div id="google-signin-btn-wrapper" class="flex justify-center"></div>
+
+      <!-- Fallback / Preview Sign-In when Client ID is not configured yet -->
+      <div id="google-signin-fallback" class="space-y-2.5">
+        <button onclick="loginWithAuthorizedPreview('nilta.haris@99.co')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 shadow-2xs flex items-center justify-center gap-2.5 text-xs font-semibold text-slate-700 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Sign in with Google (nilta.haris@99.co / niltaharis@gmail.com)</span>
+        </button>
+        <p class="text-[10px] text-slate-400 leading-relaxed">
+          Untuk mengaktifkan verifikasi Google OAuth asli saat website online, masukkan <b>Google OAuth Client ID</b> di tab <b>Integrations & API</b>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container (No alert() used) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 lg:px-6 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Brand & Date -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('dashboard')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-100 to-indigo-100 border border-purple-200 flex items-center justify-center text-purple-700 shadow-xs">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight text-slate-800 leading-none">Nilta's Workspace</h1>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">Daily Hub & Project Command</p>
+          </div>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-2 ml-3 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-600">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-purple-500"></i>
+          <span>Monday, Dec 14, 2026</span>
+        </div>
+      </div>
+
+      <!-- Center: Integration Status Pills -->
+      <div class="hidden md:flex items-center gap-2">
+        <button onclick="switchView('integrations')" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200/70 transition text-left">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <div class="leading-tight">
+            <div class="text-[11px] font-semibold text-slate-700">Google Calendar</div>
+            <div id="header-gcal-status" class="text-[10px] text-emerald-600 font-medium">Connected</div>
+          </div>
+        </button>
+
+        <button onclick="switchView('integrations')" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200/70 transition text-left">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <div class="leading-tight">
+            <div class="text-[11px] font-semibold text-slate-700">Gemini AI</div>
+            <div id="header-gemini-status" class="text-[10px] text-amber-700 font-medium">Context Ready</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Right: Search & Profile -->
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="global-search"
+            type="text"
+            oninput="handleGlobalSearch(this.value)"
+            placeholder="Search tasks, MoM, tags..."
+            class="w-40 sm:w-56 pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 focus:bg-white transition"
+          />
+        </div>
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+          <div class="hidden sm:block leading-tight text-right">
+            <div class="text-xs font-semibold text-slate-700">Nilta</div>
+            <div id="header-active-email" class="text-[10px] text-slate-400">nilta.haris@99.co</div>
+          </div>
+          <button onclick="lockWorkspaceSession()" title="Lock / Sign Out" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP LAYOUT -->
+  <div class="flex-1 flex relative">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/20 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="left-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-60 bg-white border-r border-slate-200/80 flex flex-col justify-between p-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="space-y-1.5">
+        <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button onclick="switchView('focus')" data-nav="focus" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+          <span>Today's Focus</span>
+        </button>
+
+        <button onclick="switchView('meetings')" data-nav="meetings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Meetings & MoM</span>
+        </button>
+
+        <!-- Projects Section: Clicking header opens General Projects Overview; clicking tags opens specific project -->
+        <div class="pt-3">
+          <div class="flex items-center justify-between rounded-xl px-1" id="projects-nav-header">
+            <button onclick="switchView('projects', 'ALL')" data-nav="projects-general" class="flex-1 flex items-center gap-3 px-2 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition text-left">
+              <i data-lucide="folder-kanban" class="w-4 h-4 text-purple-500"></i>
+              <span>Projects</span>
+            </button>
+            <button onclick="toggleProjectsList()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition" title="Expand/Collapse Project Tags">
+              <i id="projects-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
+            </button>
+          </div>
+
+          <div id="project-tags-nav" class="mt-1 pl-4 space-y-1">
+            <!-- Rendered dynamically via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Sidebar Links -->
+      <div class="pt-4 border-t border-slate-100 space-y-1">
+        <button onclick="switchView('integrations')" data-nav="integrations" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="plug" class="w-4 h-4"></i>
+          <span>Integrations & API</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main id="main-content" class="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto overflow-y-auto">
+      <!-- Dynamic View Injected Here -->
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER TASK DETAIL PANEL (Expands nearly full width up to the left sidebar, no blur so sidebar tabs stay crisp & clickable) -->
+  <div id="task-drawer-backdrop" onclick="closeTaskDrawer()" class="fixed inset-0 lg:left-60 bg-slate-900/5 z-30 hidden transition-opacity"></div>
+  <aside id="task-drawer" class="fixed inset-y-0 right-0 left-0 lg:left-60 z-40 bg-white border-l border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
+    <div id="task-drawer-content" class="flex-1 flex flex-col overflow-hidden max-w-5xl w-full mx-auto">
+      <!-- Task detail fields populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- MODAL FOR ADDING NEW PROJECT TAG / SCHEDULE EVENT -->
+  <div id="custom-modal" class="fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5" id="custom-modal-body"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT & INITIAL SEED DATA
+    // =========================================================================
+    const STORAGE_KEY = 'niltas_workspace_v2';
+    const ALLOWED_EMAILS = ['nilta.haris@99.co', 'niltaharis@gmail.com'];
+    const AUTH_SESSION_KEY = 'niltas_auth_verified_email';
+
+    const DEFAULT_STATE = {
+      activeView: 'dashboard',
+      activeProjectTag: 'ALL', // 'ALL' = General Projects Overview, or specific tag name like 'GTM'
+      projectViewMode: 'board', // 'board' | 'list'
+      projectTagFilter: 'ALL',
+      meetingFilter: 'all', // 'all' | 'today'
+      selectedMeetingId: 'm1',
+      searchQuery: '',
+      projectsExpanded: true,
+      integrations: {
+        googleCalendarScriptUrl: '',
+        geminiApiKey: '',
+        googleClientId: ''
+      },
+      projectTags: [
+        { id: 'GTM', name: 'GTM', color: 'amber', desc: 'Go-To-Market launch readiness, messaging, and cross-functional rollout.' },
+        { id: 'Growth Agent', name: 'Growth Agent', color: 'purple', desc: 'AI-driven acquisition experiments, onboarding funnels, and activation.' },
+        { id: 'Lifecycle', name: 'Lifecycle', color: 'rose', desc: 'Merchant retention, automated journeys, and reactivation touchpoints.' },
+        { id: 'Campaign', name: 'Campaign', color: 'teal', desc: 'Seasonal campaigns, content hubs, and performance creatives.' }
+      ],
+      tasks: [
+        {
+          id: 't1',
+          title: 'Finalize UI Mockups',
+          projectTag: 'GTM',
+          status: 'Selected',
+          priority: 'High',
+          startDate: '2026-12-14',
+          dueDate: '2026-12-18',
+          dailyChecklist: true,
+          completedToday: false,
+          assignee: 'Nilta',
+          description: 'Design and finalize the high-fidelity UI mockups for the GTM rollout. Ensure pastel status columns, start/due date fields, and attachment links are intuitive.',
+          attachments: [
+            { title: 'Figma Design File - Nilta Workspace v2', url: 'https://figma.com' },
+            { title: 'wireframe_concept_v1.pdf', url: '#doc-wireframe' }
+          ],
+          subtasks: [
+            { id: 's1', text: 'Finalize pastel color palette & Inter typography', done: true },
+            { id: 's2', text: 'Review mobile responsive layout with Ben', done: false }
+          ]
+        },
+        {
+          id: 't2',
+          title: 'Draft API Specs for Calendar Sync',
+          projectTag: 'GTM',
+          status: 'Backlog',
+          priority: 'Medium',
+          startDate: '2026-12-14',
+          dueDate: '2026-12-19',
+          dailyChecklist: false,
+          completedToday: false,
+          assignee: 'Nilta',
+          description: 'Document JSON payload schema for pulling today’s Google Calendar meetings and Google Meet links automatically.',
+          attachments: [
+            { title: 'Google Apps Script Endpoint Spec', url: 'https://script.google.com' }
+          ],
+          subtasks: [
+            { id: 's3', text: 'Define event time & Meet URL fields', done: true },
+            { id: 's4', text: 'Test CORS headers on web app deployment', done: false }
+          ]
+        },
+        {
+          id: 't3',
+          title: 'Review PR #402 & Calendar Payload',
+          projectTag: 'GTM',
+          status: 'Backlog',
+          priority: 'Urgent',
+          startDate: '2026-12-14',
+          dueDate: '2026-12-15',
+          dailyChecklist: true,
+          completedToday: true,
+          assignee: 'Nilta',
+          description: 'Verify JSON payload formatting for syncing Google Calendar events and MoM summaries.',
+          attachments: [],
+          subtasks: []
+        },
+        {
+          id: 't4',
+          title: 'Configure Automated Daily Digest',
+          projectTag: 'GTM',
+          status: 'In Progress',
+          priority: 'High',
+          startDate: '2026-12-12',
+          dueDate: '2026-12-16',
+          dailyChecklist: true,
+          completedToday: true,
+          assignee: 'Nilta',
+          description: 'Set up automated summary generation for GTM rollout tasks and meeting action items.',
+          attachments: [
+            { title: 'Workspace Config Spec', url: 'https://script.google.com' }
+          ],
+          subtasks: [
+            { id: 's5', text: 'Verify daily schedule sync', done: true }
+          ]
+        },
+        {
+          id: 't5',
+          title: 'Project Brief Approved',
+          projectTag: 'GTM',
+          status: 'Done',
+          priority: 'Normal',
+          startDate: '2026-12-08',
+          dueDate: '2026-12-11',
+          dailyChecklist: false,
+          completedToday: false,
+          assignee: 'Nilta',
+          description: 'Initial scope, KPIs, and stakeholder sign-off completed.',
+          attachments: [],
+          subtasks: []
+        },
+        {
+          id: 't6',
+          title: 'Prompt Tuning for Onboarding Agent',
+          projectTag: 'Growth Agent',
+          status: 'In Progress',
+          priority: 'High',
+          startDate: '2026-12-14',
+          dueDate: '2026-12-17',
+          dailyChecklist: true,
+          completedToday: true,
+          assignee: 'Nilta',
+          description: 'Refine system instructions for the Growth Agent so new users receive personalized setup recommendations.',
+          attachments: [
+            { title: 'Agent Eval Sheet Q4', url: 'https://docs.google.com' }
+          ],
+          subtasks: [
+            { id: 's6', text: 'Benchmark 20 sample merchant queries', done: true },
+            { id: 's7', text: 'Reduce response latency below 1.5s', done: false }
+          ]
+        },
+        {
+          id: 't7',
+          title: 'QRIS Rejection V2 Recovery Flow',
+          projectTag: 'Lifecycle',
+          status: 'Selected',
+          priority: 'Urgent',
+          startDate: '2026-12-14',
+          dueDate: '2026-12-20',
+          dailyChecklist: false,
+          completedToday: false,
+          assignee: 'Nilta',
+          description: 'Keep rejected QRIS applicants engaged with clear resubmission steps via automated email & in-app nudge.',
+          attachments: [
+            { title: 'Lifecycle Copy Deck V2', url: 'https://docs.google.com' }
+          ],
+          subtasks: [
+            { id: 's8', text: 'Draft email guide for PTEN resubmission', done: false }
+          ]
+        },
+        {
+          id: 't8',
+          title: 'Year-End Merchant Spotlight Assets',
+          projectTag: 'Campaign',
+          status: 'In Progress',
+          priority: 'Medium',
+          startDate: '2026-12-13',
+          dueDate: '2026-12-18',
+          dailyChecklist: false,
+          completedToday: false,
+          assignee: 'Nilta',
+          description: 'Coordinate social banners and landing page copy for the year-end campaign.',
+          attachments: [],
+          subtasks: []
+        }
+      ],
+      meetings: [
+        {
+          id: 'm1',
+          title: 'Sprint Sync (GTM Rollout)',
+          projectTag: 'GTM',
+          date: 'Monday, Dec 14, 2026',
+          timeRange: '10:00 AM - 11:00 AM',
+          isToday: true,
+          status: 'MoM Ready',
+          meetUrl: 'https://meet.google.com',
+          attendees: ['Nilta', 'Ben', 'Dina', 'Raka'],
+          agendaNotes: '• Reviewed UI mockups for core dashboard and workspace workflow.\n• Confirmed transition of To Do column to Backlog status across boards.\n• Discussed Google Calendar integration pipeline.\n• Identified need for dedicated task detail drawer with attachment links and start/due dates.',
+          keyDecisions: 'Decision 1: Rename To Do to Backlog (grey area) and add Selected (purple) across all project boards.\nDecision 2: Attachment links, files, and start/due date fields must be embedded in task details.\nDecision 3: Contextual Gemini AI should isolate prompt memory per project tag.',
+          actionItems: [
+            { id: 'ai1', text: 'Finalize UI mockups with start date, attachments, and Backlog column', converted: false },
+            { id: 'ai2', text: 'Set up Google Calendar Apps Script & test connection', converted: false },
+            { id: 'ai3', text: 'Review Q4 GTM timeline milestones with stakeholders', converted: false }
+          ]
+        },
+        {
+          id: 'm2',
+          title: 'Design Sync with Ben',
+          projectTag: 'Growth Agent',
+          date: 'Monday, Dec 14, 2026',
+          timeRange: '11:30 AM - 12:00 PM',
+          isToday: true,
+          status: 'Draft Needed',
+          meetUrl: 'https://meet.google.com',
+          attendees: ['Nilta', 'Ben'],
+          agendaNotes: '• Walk through onboarding prompt cards for Growth Agent.\n• Align on pastel badge colors and micro-interactions.',
+          keyDecisions: 'Decision 1: Keep card density clean with single-click drawer expansion.',
+          actionItems: [
+            { id: 'ai4', text: 'Update Figma tokens for Growth Agent badges', converted: false }
+          ]
+        },
+        {
+          id: 'm3',
+          title: 'Tech Alignment Sync',
+          projectTag: 'Lifecycle',
+          date: 'Monday, Dec 14, 2026',
+          timeRange: '02:30 PM - 03:00 PM',
+          isToday: true,
+          status: 'Scheduled',
+          meetUrl: 'https://meet.google.com',
+          attendees: ['Nilta', 'Raka', 'Siti'],
+          agendaNotes: '• Review event triggers for QRIS rejection status changes.\n• Confirm SLA for automated follow-up notifications.',
+          keyDecisions: 'Pending sync discussion.',
+          actionItems: [
+            { id: 'ai5', text: 'Verify API payload with backend team', converted: false }
+          ]
+        },
+        {
+          id: 'm4',
+          title: 'Campaign Creative Kickoff',
+          projectTag: 'Campaign',
+          date: 'Friday, Dec 11, 2026',
+          timeRange: '02:00 PM - 03:00 PM',
+          isToday: false,
+          status: 'MoM Archived',
+          meetUrl: 'https://meet.google.com',
+          attendees: ['Nilta', 'Maya', 'Ben'],
+          agendaNotes: '• Approved key visual direction and copy hooks.\n• Locked launch timeline for third week of December.',
+          keyDecisions: 'Decision 1: Prioritize short-form video teasers on LinkedIn & Instagram.',
+          actionItems: [
+            { id: 'ai6', text: 'Deliver final copy deck to design team', converted: true }
+          ]
+        }
+      ],
+      brainDumpNotes: [
+        { id: 'bd1', text: 'Ask Ben about Figma token updates for Selected column' },
+        { id: 'bd2', text: 'Need to draft brief for Growth Agent experiment tomorrow' },
+        { id: 'bd3', text: 'Review GTM rollout checklist before tomorrow standup' }
+      ],
+      projectChats: {
+        'ALL': [
+          { role: 'ai', text: 'Halo Nilta! Aku sedang melihat gambaran umum seluruh proyekmu (**GTM**, **Growth Agent**, **Lifecycle**, dan **Campaign**). Tanya apa saja untuk ringkasan lintas proyek!' }
+        ],
+        'GTM': [
+          { role: 'ai', text: 'Halo Nilta! Aku sudah terhubung khusus ke konteks **GTM** (5 tasks & 1 MoM meeting). Ada yang ingin dirangkum atau dicek?' }
+        ],
+        'Growth Agent': [
+          { role: 'ai', text: 'Konteks aktif: **Growth Agent**. Semua pertanyaanmu di sini terisolasi hanya untuk task dan catatan proyek Growth Agent.' }
+        ],
+        'Lifecycle': [
+          { role: 'ai', text: 'Konteks aktif: **Lifecycle**. Siap membantu mengecek progres QRIS Rejection V2 & catatan Tech Alignment.' }
+        ],
+        'Campaign': [
+          { role: 'ai', text: 'Konteks aktif: **Campaign**. Tanya apa saja seputar aset kampanye dan tindak lanjut rapat kickoff.' }
+        ]
+      },
+      quickChatMessages: [
+        { role: 'ai', text: 'Hi Nilta! Kamu sudah menyelesaikan 75% dari Daily Checklist hari ini. Mau aku bantu rangkum prioritas berikutnya?' }
+      ]
+    };
+
+    let state = loadState();
+    let activeDrawerTaskId = null;
+
+    // Pomodoro Timer State
+    let timerSeconds = 25 * 60;
+    let timerMode = 'focus'; // 'focus' | 'short' | 'long'
+    let timerRunning = false;
+    let timerInterval = null;
+    let focusTaskId = 't1';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return { ...DEFAULT_STATE, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // UI HELPERS & BADGE STYLING
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+        : 'bg-purple-50 border-purple-200 text-purple-800';
+      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl border shadow-md text-xs font-medium transition-all transform translate-y-2 opacity-0 ${colors}`;
+      toast.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case 'Backlog': return 'bg-slate-100 text-slate-700 border-slate-200';
+        case 'Selected': return 'bg-purple-100 text-purple-800 border-purple-200';
+        case 'In Progress': return 'bg-orange-100 text-orange-800 border-orange-200';
+        case 'Done': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function getPriorityBadgeClass(priority) {
+      switch (priority) {
+        case 'Urgent': return 'bg-rose-100 text-rose-700 border-rose-200';
+        case 'High': return 'bg-amber-100 text-amber-800 border-amber-200';
+        case 'Medium': return 'bg-sky-100 text-sky-700 border-sky-200';
+        default: return 'bg-slate-100 text-slate-600 border-slate-200';
+      }
+    }
+
+    function getTagPillClass(tagName) {
+      const tag = state.projectTags.find(t => t.name === tagName);
+      const color = tag ? tag.color : 'purple';
+      const map = {
+        amber: 'bg-amber-100/80 text-amber-800 border-amber-200',
+        purple: 'bg-purple-100/80 text-purple-800 border-purple-200',
+        rose: 'bg-rose-100/80 text-rose-800 border-rose-200',
+        teal: 'bg-teal-100/80 text-teal-800 border-teal-200',
+        blue: 'bg-blue-100/80 text-blue-800 border-blue-200'
+      };
+      return map[color] || map.purple;
+    }
+
+    function getTagDotClass(color) {
+      const map = {
+        amber: 'bg-amber-400',
+        purple: 'bg-purple-400',
+        rose: 'bg-rose-400',
+        teal: 'bg-teal-400',
+        blue: 'bg-blue-400'
+      };
+      return map[color] || 'bg-purple-400';
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return 'No date';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function getDailyChecklistItems() {
+      const todayStr = '2026-12-14';
+      return state.tasks.filter(t => t.dailyChecklist || t.startDate === todayStr || t.dueDate === todayStr);
+    }
+
+    // =========================================================================
+    // NAVIGATION & SIDEBAR RENDERING
+    // =========================================================================
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('left-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleProjectsList() {
+      state.projectsExpanded = !state.projectsExpanded;
+      saveState();
+      renderSidebar();
+    }
+
+    function switchView(view, projectTag = null) {
+      if (activeDrawerTaskId) {
+        closeTaskDrawer();
+      }
+      state.activeView = view;
+      if (projectTag !== null) {
+        state.activeProjectTag = projectTag;
+        state.projectTagFilter = 'ALL';
+      } else if (view === 'projects' && !state.activeProjectTag) {
+        state.activeProjectTag = 'ALL';
+      }
+      saveState();
+      renderSidebar();
+      renderMainView();
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('left-sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+    }
+
+    function renderSidebar() {
+      // Update top integration indicators
+      const gcalStatus = document.getElementById('header-gcal-status');
+      const geminiStatus = document.getElementById('header-gemini-status');
+      if (gcalStatus) gcalStatus.textContent = state.integrations.googleCalendarScriptUrl ? 'Live Synced' : 'Connected';
+      if (geminiStatus) geminiStatus.textContent = state.integrations.geminiApiKey ? 'API Key Active' : 'Context Ready';
+
+      // Highlight active main nav item
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const nav = btn.getAttribute('data-nav');
+        if (state.activeView === nav) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200/70 shadow-2xs transition';
+        } else {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition';
+        }
+      });
+
+      // Highlight General Projects header when activeView === 'projects' && activeProjectTag === 'ALL'
+      const projectsHeader = document.getElementById('projects-nav-header');
+      if (projectsHeader) {
+        if (state.activeView === 'projects' && state.activeProjectTag === 'ALL') {
+          projectsHeader.className = 'flex items-center justify-between rounded-xl px-1 bg-purple-50 text-purple-800 border border-purple-200/70 shadow-2xs transition';
+        } else {
+          projectsHeader.className = 'flex items-center justify-between rounded-xl px-1 transition';
+        }
+      }
+
+      // Render project tags directly under Projects
+      const container = document.getElementById('project-tags-nav');
+      const chevron = document.getElementById('projects-chevron');
+      if (chevron) {
+        chevron.style.transform = state.projectsExpanded ? 'rotate(0deg)' : 'rotate(-90deg)';
+      }
+
+      if (!state.projectsExpanded) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = state.projectTags.map(tag => {
+        const isActive = state.activeView === 'projects' && state.activeProjectTag === tag.name;
+        return `
+          <button
+            onclick="switchView('projects', '${escapeHtml(tag.name)}')"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition ${
+              isActive
+                ? 'bg-purple-50 text-purple-800 font-semibold border border-purple-200/70'
+                : 'text-slate-600 hover:bg-slate-50 font-medium'
+            }"
+          >
+            <span class="flex items-center gap-2.5 truncate">
+              <span class="w-2 h-2 rounded-full ${getTagDotClass(tag.color)} shrink-0"></span>
+              <span class="truncate">${escapeHtml(tag.name)}</span>
+            </span>
+            <span class="text-[10px] text-slate-400">${state.tasks.filter(t => t.projectTag === tag.name).length}</span>
+          </button>
+        `;
+      }).join('') + `
+        <button
+          onclick="openAddProjectTagModal()"
+          class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-purple-700 hover:bg-purple-50/50 transition mt-1"
+        >
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Add project tag</span>
+        </button>
+      `;
+
+      lucide.createIcons();
+    }
+
+    function handleGlobalSearch(query) {
+      state.searchQuery = query.trim().toLowerCase();
+      renderMainView();
+    }
+
+    // =========================================================================
+    // MAIN VIEW ROUTER
+    // =========================================================================
+    function renderMainView() {
+      const main = document.getElementById('main-content');
+      switch (state.activeView) {
+        case 'dashboard':
+          main.innerHTML = renderDashboardView();
+          break;
+        case 'focus':
+          main.innerHTML = renderFocusView();
+          break;
+        case 'meetings':
+          main.innerHTML = renderMeetingsView();
+          break;
+        case 'projects':
+          main.innerHTML = renderProjectWorkspaceView();
+          break;
+        case 'integrations':
+          main.innerHTML = renderIntegrationsView();
+          break;
+        default:
+          main.innerHTML = renderDashboardView();
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VIEW 1: DASHBOARD (MAIN OVERVIEW)
+    // =========================================================================
+    function renderDashboardView() {
+      const q = state.searchQuery;
+      const dailyItems = getDailyChecklistItems().filter(t => !q || t.title.toLowerCase().includes(q) || t.projectTag.toLowerCase().includes(q));
+      const completedCount = dailyItems.filter(t => t.completedToday || t.status === 'Done').length;
+      const totalCount = dailyItems.length;
+      const pct = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+      const radius = 38;
+      const circumference = 2 * Math.PI * radius;
+      const strokeDashoffset = circumference - (pct / 100) * circumference;
+
+      const todayMeetings = state.meetings.filter(m => m.isToday && (!q || m.title.toLowerCase().includes(q)));
+      // Unfiltered general project tasks across all projects
+      const allProjectTasks = state.tasks.filter(t => !q || t.title.toLowerCase().includes(q) || t.projectTag.toLowerCase().includes(q));
+
+      return `
+        <div class="space-y-5">
+          <!-- Sub-header Bar (Clean, no Active Project Review filter) -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">Daily Overview & Workspace Hub</h2>
+              <p class="text-xs text-slate-500">Semua jadwal, progress harian lintas proyek, dan catatan MoM dalam satu layar.</p>
+            </div>
+          </div>
+
+          <!-- Top 2-Column Bento Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 1. Google Calendar & Meetings (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                      <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">Google Calendar & Meetings</h3>
+                  </div>
+                  <button onclick="openAddMeetingModal()" class="text-xs font-semibold text-blue-600 hover:text-blue-700">+ Event</button>
+                </div>
+
+                <div class="space-y-2.5">
+                  ${todayMeetings.length === 0 ? `<p class="text-xs text-slate-400 py-6 text-center">No meetings scheduled today.</p>` : todayMeetings.map(m => `
+                    <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-blue-200 transition">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="text-xs font-semibold text-slate-800">${escapeHtml(m.title)}</div>
+                          <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(m.timeRange)}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getTagPillClass(m.projectTag)}">${escapeHtml(m.projectTag)}</span>
+                      </div>
+                      <div class="flex items-center gap-2 mt-2.5">
+                        <a href="${escapeHtml(m.meetUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-100/80 hover:bg-blue-200/80 text-blue-800 text-[11px] font-semibold transition">
+                          <i data-lucide="video" class="w-3 h-3"></i>
+                          <span>Join Meet</span>
+                        </a>
+                        <button onclick="openMeetingEditor('${m.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-slate-700 hover:text-purple-700 border border-slate-200 text-[11px] font-medium transition">
+                          <i data-lucide="file-text" class="w-3 h-3"></i>
+                          <span>Draft MoM</span>
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. General Projects Overview Snapshot (6 cols, Unfiltered) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                      <i data-lucide="kanban" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">All Projects Overview</h3>
+                  </div>
+                  <button onclick="switchView('projects', 'ALL')" class="text-xs font-semibold text-purple-600 hover:text-purple-700 flex items-center gap-1">
+                    <span>Open Board</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+
+                <!-- Mini 4-column status counters across all projects -->
+                <div class="grid grid-cols-4 gap-1.5 mb-3">
+                  ${['Backlog', 'Selected', 'In Progress', 'Done'].map(st => {
+                    const count = allProjectTasks.filter(t => t.status === st).length;
+                    const bgMap = {
+                      'Backlog': 'bg-slate-100 text-slate-700',
+                      'Selected': 'bg-purple-100 text-purple-800',
+                      'In Progress': 'bg-orange-100 text-orange-800',
+                      'Done': 'bg-emerald-100 text-emerald-800'
+                    };
+                    return `
+                      <div class="p-2 rounded-xl ${bgMap[st]} text-center">
+                        <div class="text-sm font-bold leading-none">${count}</div>
+                        <div class="text-[10px] font-medium mt-1 truncate">${st}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- General Task cards list across projects -->
+                <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                  ${allProjectTasks.map(task => `
+                    <div onclick="openTaskDrawer('${task.id}')" class="p-2.5 rounded-xl border border-slate-200/80 hover:border-purple-300 bg-slate-50/40 hover:bg-purple-50/20 cursor-pointer transition flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(task.title)}</div>
+                        <div class="flex items-center gap-1.5 mt-1">
+                          <span class="px-1.5 py-0.2 rounded-md text-[9px] font-semibold border ${getTagPillClass(task.projectTag)}">${escapeHtml(task.projectTag)}</span>
+                          <span class="text-[10px] text-slate-400">Start: ${formatShortDate(task.startDate)}</span>
+                        </div>
+                      </div>
+                      <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(task.status)}">${task.status}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom 3-Column Bento Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 4. Unified Daily Checklist & Progress (Cross-Project) with Circular Ring (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                      <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-600"></i>
+                      <span>Daily Checklist & Progress (Cross-Project)</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Otomatis menarik task terjadwal hari ini + checklist manual</p>
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-5">
+                  <!-- Circular Progress Donut -->
+                  <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                    <svg class="w-28 h-28 -rotate-90" viewBox="0 0 96 96">
+                      <circle cx="48" cy="48" r="${radius}" stroke="#F1F5F9" stroke-width="9" fill="none" />
+                      <circle
+                        cx="48" cy="48" r="${radius}"
+                        stroke="url(#pastelGrad)"
+                        stroke-width="9"
+                        stroke-linecap="round"
+                        fill="none"
+                        stroke-dasharray="${circumference}"
+                        stroke-dashoffset="${strokeDashoffset}"
+                        class="transition-all duration-500 ease-out"
+                      />
+                      <defs>
+                        <linearGradient id="pastelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#A855F7" />
+                          <stop offset="100%" stop-color="#34D399" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span class="text-xl font-bold text-slate-800">${pct}%</span>
+                      <span class="text-[10px] font-medium text-slate-400">${completedCount}/${totalCount} done</span>
+                    </div>
+                  </div>
+
+                  <!-- Checklist Items -->
+                  <div class="flex-1 w-full space-y-2 max-h-48 overflow-y-auto pr-1">
+                    ${dailyItems.map(item => {
+                      const isDone = item.completedToday || item.status === 'Done';
+                      return `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isDone ? 'bg-emerald-50/40 border-emerald-200/70' : 'bg-slate-50/70 border-slate-200/70'} transition">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <input
+                              type="checkbox"
+                              ${isDone ? 'checked' : ''}
+                              onchange="toggleDailyTask('${item.id}')"
+                              class="w-4 h-4 rounded accent-purple-600 cursor-pointer shrink-0"
+                            />
+                            <div onclick="openTaskDrawer('${item.id}')" class="min-w-0 cursor-pointer">
+                              <div class="text-xs font-semibold truncate ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.title)}</div>
+                              <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="px-1.5 py-0.2 rounded-md text-[9px] font-semibold border ${getTagPillClass(item.projectTag)}">${escapeHtml(item.projectTag)}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(isDone ? 'Done' : item.status)}">${isDone ? 'Done' : item.status}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Add Manual Checklist Item -->
+              <form onsubmit="handleAddDailyChecklistTask(event)" class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                <input
+                  id="quick-daily-task-input"
+                  type="text"
+                  placeholder="+ Add task to today's checklist..."
+                  class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:bg-white"
+                />
+                <select id="quick-daily-task-tag" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-600 font-medium">
+                  ${state.projectTags.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('')}
+                </select>
+                <button type="submit" class="px-3 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-semibold transition">Add</button>
+              </form>
+            </div>
+
+            <!-- 5. Minutes of Meeting (MoM) Archive (4 cols) -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                      <i data-lucide="file-text" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">Minutes of Meeting (MoM)</h3>
+                  </div>
+                  <button onclick="createNewMoM()" class="text-xs font-semibold text-purple-600 hover:text-purple-700">+ New MoM</button>
+                </div>
+
+                <div class="space-y-2.5">
+                  ${state.meetings.slice(0, 3).map(m => `
+                    <div onclick="openMeetingEditor('${m.id}')" class="p-3 rounded-xl bg-slate-50/70 hover:bg-purple-50/30 border border-slate-200/70 hover:border-purple-200 cursor-pointer transition">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(m.title)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getTagPillClass(m.projectTag)}">${escapeHtml(m.projectTag)}</span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(m.agendaNotes.split('\n')[0])}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Gemini AI Quick Assistant (3 cols) -->
+            <div class="lg:col-span-3 bg-gradient-to-b from-purple-50/60 to-white rounded-2xl border border-purple-200/80 p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-purple-600"></i>
+                    <h3 class="text-sm font-bold text-slate-800">Gemini Quick Assistant</h3>
+                  </div>
+                </div>
+
+                <div id="quick-chat-messages" class="space-y-2 max-h-44 overflow-y-auto pr-1 text-xs">
+                  ${state.quickChatMessages.map(msg => `
+                    <div class="p-2.5 rounded-xl ${msg.role === 'user' ? 'bg-purple-600 text-white ml-4' : 'bg-white border border-purple-100 text-slate-700 mr-2'} leading-relaxed">
+                      ${escapeHtml(msg.text)}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="mt-3 pt-2 border-t border-purple-100">
+                <div class="flex flex-wrap gap-1 mb-2">
+                  <button onclick="sendQuickGeminiPrompt('Summarize today progress')" class="text-[10px] px-2 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-700 border border-purple-200 font-medium transition">Summarize today</button>
+                  <button onclick="sendQuickGeminiPrompt('Check urgent tasks')" class="text-[10px] px-2 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-700 border border-purple-200 font-medium transition">Urgent tasks</button>
+                </div>
+                <form onsubmit="handleQuickGeminiSubmit(event)" class="flex items-center gap-1.5">
+                  <input id="quick-gemini-input" type="text" placeholder="Ask Gemini..." class="flex-1 text-xs bg-white border border-purple-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-300" />
+                  <button type="submit" class="p-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 2: TODAY'S FOCUS
+    // =========================================================================
+    function renderFocusView() {
+      const dailyItems = getDailyChecklistItems();
+      const completedCount = dailyItems.filter(t => t.completedToday || t.status === 'Done').length;
+      const totalCount = dailyItems.length;
+      const pct = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+      const activeFocusTask = state.tasks.find(t => t.id === focusTaskId) || dailyItems[0] || state.tasks[0];
+      const todayMeetings = state.meetings.filter(m => m.isToday);
+
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+
+      return `
+        <div class="space-y-5">
+          <!-- Header & Progress Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">TODAY'S FOCUS</h2>
+              <p class="text-xs text-slate-500">Monday, Dec 14, 2026 // Deep Work & Google Calendar Sync</p>
+            </div>
+            <div class="w-full sm:w-72 bg-white p-3 rounded-2xl border border-slate-200/80">
+              <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700">Today's Progress: ${pct}% Done</span>
+                <span class="text-slate-400">${completedCount}/${totalCount}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-purple-500 to-emerald-400 transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left 8 Columns: Focus Timer + Priorities + Quick Brain Dump -->
+            <div class="lg:col-span-8 space-y-5">
+              <!-- Focus Timer Card -->
+              <div class="bg-gradient-to-r from-purple-50/90 via-white to-blue-50/70 rounded-2xl border border-purple-200/80 p-5 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-purple-800 mb-1">
+                      <i data-lucide="timer" class="w-4 h-4"></i>
+                      <span>Focus Timer & Current Task</span>
+                    </div>
+                    <div class="flex items-baseline gap-4 mt-2">
+                      <span id="pomodoro-display" class="text-4xl font-bold tracking-tight text-slate-800 tabular-nums">${mins}:${secs}</span>
+                      <div class="flex items-center gap-2">
+                        <button onclick="togglePomodoro()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
+                          <i data-lucide="${timerRunning ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                          <span>${timerRunning ? 'Pause' : 'Start Focus'}</span>
+                        </button>
+                        <button onclick="resetPomodoro()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-medium transition">Reset</button>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 mt-3">
+                      <button onclick="setPomodoroMode('focus', 25)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${timerMode === 'focus' ? 'bg-purple-200/80 text-purple-900' : 'bg-white text-slate-600 border border-slate-200'}">Focus (25m)</button>
+                      <button onclick="setPomodoroMode('short', 5)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${timerMode === 'short' ? 'bg-purple-200/80 text-purple-900' : 'bg-white text-slate-600 border border-slate-200'}">Short Break (5m)</button>
+                      <button onclick="setPomodoroMode('long', 15)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${timerMode === 'long' ? 'bg-purple-200/80 text-purple-900' : 'bg-white text-slate-600 border border-slate-200'}">Long Break (15m)</button>
+                    </div>
+                  </div>
+
+                  <div class="bg-white/90 p-3.5 rounded-xl border border-purple-200/70 min-w-[230px]">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Active Focus Task</div>
+                    <select onchange="focusTaskId = this.value; renderMainView();" class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none">
+                      ${state.tasks.map(t => `<option value="${t.id}" ${activeFocusTask && activeFocusTask.id === t.id ? 'selected' : ''}>${escapeHtml(t.title)} (${escapeHtml(t.projectTag)})</option>`).join('')}
+                    </select>
+                    ${activeFocusTask ? `
+                      <div class="mt-2 flex items-center justify-between text-[11px]">
+                        <span class="px-2 py-0.5 rounded-full font-semibold border ${getTagPillClass(activeFocusTask.projectTag)}">${escapeHtml(activeFocusTask.projectTag)}</span>
+                        <button onclick="openTaskDrawer('${activeFocusTask.id}')" class="text-purple-600 hover:underline font-medium">Open Details →</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom 2 Columns: Top Priorities + Quick Brain Dump -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Top Priorities Today -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="star" class="w-4 h-4 text-amber-500"></i>
+                        <span>Top Priorities Today</span>
+                      </h3>
+                    </div>
+
+                    <div class="space-y-2.5">
+                      ${dailyItems.map(item => {
+                        const isDone = item.completedToday || item.status === 'Done';
+                        return `
+                          <div class="p-3 rounded-xl border ${isDone ? 'bg-emerald-50/50 border-emerald-200/80' : 'bg-slate-50/70 border-slate-200/80'} transition">
+                            <div class="flex items-start justify-between gap-2">
+                              <div class="flex items-start gap-2.5">
+                                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDailyTask('${item.id}')" class="mt-0.5 w-4 h-4 rounded accent-purple-600 cursor-pointer" />
+                                <div onclick="openTaskDrawer('${item.id}')" class="cursor-pointer">
+                                  <div class="text-xs font-semibold ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.title)}</div>
+                                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getTagPillClass(item.projectTag)}">${escapeHtml(item.projectTag)}</span>
+                                    <span class="text-[10px] text-slate-400">Start: ${formatShortDate(item.startDate)}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(isDone ? 'Done' : item.status)}">${isDone ? 'Done' : item.status}</span>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <form onsubmit="handleAddDailyChecklistTask(event)" class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                    <input id="quick-daily-task-input" type="text" placeholder="+ Add priority task..." class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200" />
+                    <select id="quick-daily-task-tag" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-slate-600">
+                      ${state.projectTags.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('')}
+                    </select>
+                    <button type="submit" class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Add</button>
+                  </form>
+                </div>
+
+                <!-- Quick Brain Dump & Scratchpad (Synced with Meetings & MoM) -->
+                <div class="bg-[#FEF9C3]/75 rounded-2xl border border-yellow-300/80 p-5 shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <h3 class="text-sm font-bold text-yellow-950 flex items-center gap-2">
+                        <i data-lucide="sticky-note" class="w-4 h-4 text-yellow-700"></i>
+                        <span>Quick Brain Dump & Scratchpad</span>
+                      </h3>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-yellow-200/80 text-yellow-900">Synced with MoM</span>
+                    </div>
+
+                    <div class="lined-paper min-h-[160px] space-y-2 pt-1 mb-3">
+                      ${state.brainDumpNotes.map(note => `
+                        <div class="flex items-start justify-between gap-2 group py-1">
+                          <span class="text-xs text-yellow-950 font-medium whitespace-pre-line">• ${escapeHtml(note.text)}</span>
+                          <button onclick="deleteBrainDumpNote('${note.id}')" class="opacity-0 group-hover:opacity-100 text-yellow-700 hover:text-rose-600 transition shrink-0" title="Delete note">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="pt-2 border-t border-yellow-300/60 flex items-end gap-2">
+                    <textarea
+                      id="brain-dump-input"
+                      rows="2"
+                      placeholder="Type quick thoughts (press Enter for new line/bullet)..."
+                      class="flex-1 text-xs bg-white/90 border border-yellow-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-y"
+                    ></textarea>
+                    <button type="button" onclick="handleAddBrainDumpNote()" class="p-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-500 text-yellow-950 font-semibold transition shrink-0" title="Save Note">
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Gemini AI Daily Focus Planner Assistant -->
+              <div class="bg-gradient-to-r from-purple-50/80 via-white to-indigo-50/70 rounded-2xl border border-purple-200/80 p-5 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
+                      <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-slate-800">Gemini AI Daily Planner</h3>
+                      <p class="text-[11px] text-slate-500">Tanya Gemini untuk menyusun rencana kerja seharian dari jadwal & checklist-mu</p>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="sendFocusGeminiPrompt('Susunkan rencana kerja & prioritas aku seharian ini')" class="text-[10px] px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 font-semibold transition">Rencanakan hari ini</button>
+                    <button onclick="sendFocusGeminiPrompt('Tugas mana yang harus aku kerjakan duluan pagi ini?')" class="text-[10px] px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 font-semibold transition">Prioritas pagi ini</button>
+                  </div>
+                </div>
+
+                <div id="focus-chat-messages" class="space-y-2 max-h-40 overflow-y-auto pr-1 text-xs mb-3">
+                  ${state.quickChatMessages.map(msg => `
+                    <div class="p-2.5 rounded-xl ${msg.role === 'user' ? 'bg-purple-600 text-white ml-8' : 'bg-white border border-purple-100 text-slate-700 mr-4'} leading-relaxed">
+                      ${escapeHtml(msg.text).replace(/\n/g, '<br>')}
+                    </div>
+                  `).join('')}
+                </div>
+
+                <form onsubmit="handleFocusGeminiSubmit(event)" class="flex items-center gap-2">
+                  <input
+                    id="focus-gemini-input"
+                    type="text"
+                    placeholder="Minta Gemini atur jadwal & fokus seharianmu..."
+                    class="flex-1 text-xs bg-white border border-purple-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                  />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span>Ask</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Right 4 Columns: Google Calendar Schedule Only -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                      <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+                      <span>Google Calendar Schedule</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Based on your Google Calendar events today</p>
+                  </div>
+                </div>
+
+                <div class="space-y-3 relative before:absolute before:left-[72px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200">
+                  ${todayMeetings.map(m => `
+                    <div class="flex items-start gap-3 relative">
+                      <div class="w-16 text-[10px] font-semibold text-slate-400 pt-1 text-right shrink-0">${escapeHtml(m.timeRange.split('-')[0].trim())}</div>
+                      <div class="w-2.5 h-2.5 rounded-full bg-blue-400 ring-4 ring-blue-50 mt-1.5 shrink-0 z-10"></div>
+                      <div class="flex-1 p-3 rounded-xl bg-blue-50/60 border border-blue-200/70">
+                        <div class="text-xs font-bold text-slate-800">${escapeHtml(m.title)}</div>
+                        <div class="flex items-center justify-between mt-2">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getTagPillClass(m.projectTag)}">${escapeHtml(m.projectTag)}</span>
+                          <a href="${escapeHtml(m.meetUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 text-[10px] font-semibold transition">
+                            <i data-lucide="video" class="w-3 h-3"></i>
+                            <span>Join Meet</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <button onclick="openAddMeetingModal()" class="mt-5 w-full py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-blue-400 hover:bg-blue-50/40 text-xs font-semibold text-slate-600 hover:text-blue-700 transition">
+                + Add Google Calendar Event
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 3: MEETINGS & MoM
+    // =========================================================================
+    function renderMeetingsView() {
+      const q = state.searchQuery;
+      const filteredMeetings = state.meetings.filter(m => {
+        const matchesTab = state.meetingFilter === 'all' ? true : m.isToday;
+        const matchesSearch = !q || m.title.toLowerCase().includes(q) || m.projectTag.toLowerCase().includes(q);
+        return matchesTab && matchesSearch;
+      });
+
+      const activeMeeting = state.meetings.find(m => m.id === state.selectedMeetingId) || filteredMeetings[0] || state.meetings[0];
+
+      return `
+        <div class="space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">MEETINGS & MINUTES OF MEETING (MoM)</h2>
+            <p class="text-xs text-slate-500">Integrated with Google Calendar, Pinned Scratchpad & Project Workspaces</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- LEFT COLUMN: Pinned Quick Brain Dump at Top + All/Today Meetings (No clock times) -->
+            <div class="lg:col-span-5 space-y-4">
+              <!-- PINNED AT THE VERY TOP: Quick Brain Dump & Scratchpad -->
+              <div class="bg-[#FEF9C3]/85 rounded-2xl border border-yellow-300 p-4 shadow-2xs">
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="pin" class="w-4 h-4 text-yellow-700"></i>
+                    <h3 class="text-xs font-bold text-yellow-950">Quick Brain Dump & Scratchpad</h3>
+                  </div>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-yellow-200 text-yellow-900">Pinned • Synced</span>
+                </div>
+
+                <div class="space-y-1.5 max-h-36 overflow-y-auto pr-1 mb-3">
+                  ${state.brainDumpNotes.map(note => `
+                    <div class="flex items-start justify-between gap-2 bg-white/70 px-2.5 py-1.5 rounded-xl border border-yellow-200/80">
+                      <span class="text-xs text-yellow-950 whitespace-pre-line">• ${escapeHtml(note.text)}</span>
+                      <button
+                        onclick="insertBrainDumpToMoM('${note.id}')"
+                        class="shrink-0 px-2 py-0.5 rounded-lg bg-yellow-200 hover:bg-yellow-300 text-yellow-950 text-[10px] font-semibold transition"
+                        title="Insert note into active MoM"
+                      >
+                        Insert to MoM
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div class="flex items-end gap-2">
+                  <textarea
+                    id="brain-dump-input"
+                    rows="2"
+                    placeholder="Jot informal draft notes (Enter for new line/point)..."
+                    class="flex-1 text-xs bg-white border border-yellow-300 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-y"
+                  ></textarea>
+                  <button type="button" onclick="handleAddBrainDumpNote()" class="px-3 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-500 text-yellow-950 text-xs font-semibold transition shrink-0">Save</button>
+                </div>
+              </div>
+
+              <!-- Meetings List Card (Filter: All & Today ONLY, No Clock Times) -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+                    <span>Meetings (Google Calendar Synced)</span>
+                  </h3>
+                </div>
+
+                <!-- Two Tabs Only: All & Today -->
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 mb-3">
+                  <button onclick="state.meetingFilter = 'all'; saveState(); renderMainView();" class="py-1.5 rounded-lg text-xs font-semibold transition ${state.meetingFilter === 'all' ? 'bg-white text-slate-800 shadow-2xs' : 'text-slate-500 hover:text-slate-700'}">All</button>
+                  <button onclick="state.meetingFilter = 'today'; saveState(); renderMainView();" class="py-1.5 rounded-lg text-xs font-semibold transition ${state.meetingFilter === 'today' ? 'bg-white text-slate-800 shadow-2xs' : 'text-slate-500 hover:text-slate-700'}">Today</button>
+                </div>
+
+                <div class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+                  ${filteredMeetings.map(m => {
+                    const isSelected = activeMeeting && activeMeeting.id === m.id;
+                    const statusColors = {
+                      'MoM Ready': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                      'Draft Needed': 'bg-amber-50 text-amber-700 border-amber-200',
+                      'Scheduled': 'bg-blue-50 text-blue-700 border-blue-200',
+                      'MoM Archived': 'bg-slate-100 text-slate-600 border-slate-200'
+                    };
+                    return `
+                      <div
+                        onclick="state.selectedMeetingId = '${m.id}'; saveState(); renderMainView();"
+                        class="p-3.5 rounded-xl border cursor-pointer transition ${isSelected ? 'bg-purple-50/50 border-purple-300 ring-1 ring-purple-200' : 'bg-slate-50/60 border-slate-200/80 hover:border-slate-300'}"
+                      >
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="text-xs font-bold text-slate-800">${escapeHtml(m.title)}</div>
+                          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusColors[m.status] || statusColors['Scheduled']}">${escapeHtml(m.status)}</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-2.5">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getTagPillClass(m.projectTag)}">${escapeHtml(m.projectTag)}</span>
+                          <a href="${escapeHtml(m.meetUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 text-[10px] font-semibold transition">
+                            <i data-lucide="video" class="w-3 h-3"></i>
+                            <span>Join Meet</span>
+                          </a>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <button onclick="openAddMeetingModal()" class="mt-3 w-full py-2 rounded-xl border border-dashed border-slate-300 hover:border-purple-400 text-xs font-semibold text-slate-600 hover:text-purple-700 transition">
+                  + Schedule New Meeting
+                </button>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: MoM Editor & Action Items -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+              ${activeMeeting ? `
+                <div class="space-y-4">
+                  <!-- Header -->
+                  <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                      <input
+                        type="text"
+                        value="${escapeHtml(activeMeeting.title)}"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                        onchange="updateMeetingField('${activeMeeting.id}', 'title', this.value)"
+                        class="text-base font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-200 focus:border-purple-400 focus:outline-none"
+                      />
+                      <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-500">
+                        <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(activeMeeting.date)}</span>
+                        <span>•</span>
+                        <select
+                          onchange="updateMeetingField('${activeMeeting.id}', 'projectTag', this.value)"
+                          class="text-xs font-semibold rounded-full px-2.5 py-0.5 border ${getTagPillClass(activeMeeting.projectTag)} focus:outline-none"
+                        >
+                          ${state.projectTags.map(t => `<option value="${escapeHtml(t.name)}" ${activeMeeting.projectTag === t.name ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+                        </select>
+                        <span>•</span>
+                        <span class="text-[11px] text-slate-400">${activeMeeting.attendees.join(', ')}</span>
+                      </div>
+                    </div>
+
+                    <select
+                      onchange="updateMeetingField('${activeMeeting.id}', 'status', this.value)"
+                      class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl px-3 py-1.5 focus:outline-none"
+                    >
+                      ${['MoM Ready', 'Draft Needed', 'Scheduled', 'MoM Archived'].map(s => `<option value="${s}" ${activeMeeting.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+
+                  <!-- Agenda & Discussion Notes (Enter creates new paragraph / bullet point cleanly) -->
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label class="text-xs font-bold text-slate-700">Agenda & Discussion Notes</label>
+                      <span class="text-[10px] text-slate-400">Tekan Enter untuk baris / poin baru</span>
+                    </div>
+                    <textarea
+                      id="mom-agenda-textarea"
+                      rows="6"
+                      onkeydown="handleMoMEnterBullet(event)"
+                      oninput="autoSaveMeetingText('${activeMeeting.id}', 'agendaNotes', this.value)"
+                      class="w-full text-xs text-slate-700 bg-slate-50/70 border border-slate-200 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-200 focus:bg-white resize-y"
+                    >${escapeHtml(activeMeeting.agendaNotes)}</textarea>
+                  </div>
+
+                  <!-- Key Decisions Highlight Box (Enter creates new line/paragraph) -->
+                  <div class="bg-[#FEF9C3]/75 border border-yellow-300/80 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="text-xs font-bold text-yellow-950">Key Decisions</label>
+                      <span class="text-[10px] text-yellow-800/75">Enter = paragraf baru</span>
+                    </div>
+                    <textarea
+                      id="mom-decisions-textarea"
+                      rows="4"
+                      oninput="autoSaveMeetingText('${activeMeeting.id}', 'keyDecisions', this.value)"
+                      class="w-full text-xs text-yellow-950 bg-transparent border-0 focus:outline-none leading-relaxed resize-y"
+                    >${escapeHtml(activeMeeting.keyDecisions)}</textarea>
+                  </div>
+
+                  <!-- Action Items / Follow-ups -->
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <label class="text-xs font-bold text-slate-700">Action Items / Follow-ups</label>
+                      <span class="text-[10px] text-slate-400">Klik tombol untuk otomatis masuk ke Backlog ${escapeHtml(activeMeeting.projectTag)}</span>
+                    </div>
+
+                    <div class="space-y-2">
+                      ${activeMeeting.actionItems.map(ai => `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                          <span class="text-xs text-slate-700">${escapeHtml(ai.text)}</span>
+                          ${ai.converted ? `
+                            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-semibold">
+                              <i data-lucide="check" class="w-3 h-3"></i>
+                              <span>Added to ${escapeHtml(activeMeeting.projectTag)}</span>
+                            </span>
+                          ` : `
+                            <button
+                              onclick="convertActionItemToTask('${activeMeeting.id}', '${ai.id}')"
+                              class="shrink-0 px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-semibold transition"
+                            >
+                              + Convert to Project Task
+                            </button>
+                          `}
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <div class="flex items-end gap-2 mt-2">
+                      <textarea
+                        id="new-action-item-input"
+                        rows="2"
+                        placeholder="Tulis action item baru (Enter untuk baris baru, klik + Add untuk menambahkan)..."
+                        class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-200 resize-y"
+                      ></textarea>
+                      <button type="button" onclick="handleAddActionItem('${activeMeeting.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">+ Add</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Gemini AI MoM Helper Bar -->
+                <div class="mt-5 pt-3 border-t border-slate-100 bg-purple-50/50 rounded-xl p-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-purple-800">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                      <span>Gemini AI MoM Helper</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button onclick="runMoMHelperAction('${activeMeeting.id}', 'summarize')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-[10px] font-semibold transition">Summarize Notes</button>
+                      <button onclick="runMoMHelperAction('${activeMeeting.id}', 'extract')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-[10px] font-semibold transition">Extract Action Items</button>
+                    </div>
+                  </div>
+                  <div id="mom-ai-output" class="hidden text-xs text-slate-700 bg-white border border-purple-200 rounded-lg p-2.5 mt-2"></div>
+                </div>
+              ` : `<p class="text-xs text-slate-400">Select a meeting to view MoM.</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 4: PROJECTS (GENERAL OVERVIEW VS SPECIFIC PROJECT TAG WORKSPACE)
+    // =========================================================================
+    function renderProjectWorkspaceView() {
+      const isGeneralAll = !state.activeProjectTag || state.activeProjectTag === 'ALL';
+      const tagObj = isGeneralAll
+        ? {
+            name: 'ALL',
+            desc: 'General workspace overview across all project tags (GTM, Growth Agent, Lifecycle, Campaign).'
+          }
+        : (state.projectTags.find(t => t.name === state.activeProjectTag) || state.projectTags[0]);
+
+      const tagName = tagObj.name;
+      const q = state.searchQuery;
+
+      const scopedTasks = isGeneralAll
+        ? state.tasks.filter(t => !q || t.title.toLowerCase().includes(q) || t.projectTag.toLowerCase().includes(q))
+        : state.tasks.filter(t => t.projectTag === tagName && (!q || t.title.toLowerCase().includes(q)));
+
+      const doneCount = scopedTasks.filter(t => t.status === 'Done').length;
+      const pct = scopedTasks.length === 0 ? 0 : Math.round((doneCount / scopedTasks.length) * 100);
+      const linkedMoMs = isGeneralAll
+        ? state.meetings
+        : state.meetings.filter(m => m.projectTag === tagName);
+
+      const columns = [
+        { key: 'Backlog', label: 'Backlog', bg: 'bg-[#F1F3F5]', border: 'border-slate-200/90', badge: 'bg-slate-200 text-slate-700' },
+        { key: 'Selected', label: 'Selected', bg: 'bg-[#F3E8FF]', border: 'border-purple-200/90', badge: 'bg-purple-200 text-purple-900' },
+        { key: 'In Progress', label: 'In Progress', bg: 'bg-[#FFEDD5]', border: 'border-orange-200/90', badge: 'bg-orange-200 text-orange-900' },
+        { key: 'Done', label: 'Done', bg: 'bg-[#DCFCE7]', border: 'border-emerald-200/90', badge: 'bg-emerald-200 text-emerald-900' }
+      ];
+
+      const chatHistory = state.projectChats[tagName] || [];
+      const defaultNewTaskTag = isGeneralAll ? (state.projectTags[0]?.name || 'GTM') : tagName;
+
+      return `
+        <div class="space-y-4">
+          <!-- Project Header -->
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-lg font-bold text-slate-800">
+                  ${isGeneralAll ? 'PROJECTS // ALL PROJECTS OVERVIEW' : `PROJECTS // ${escapeHtml(tagName.toUpperCase())}`}
+                </h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800 border border-purple-200">
+                  ${isGeneralAll ? 'General View' : 'Project View'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(tagObj.desc)}</p>
+              <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-600">
+                <span class="font-semibold text-emerald-700">${pct}% Complete (${doneCount} of ${scopedTasks.length} tasks)</span>
+                <span>•</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-slate-400">Switch Scope:</span>
+                  <button onclick="switchView('projects', 'ALL')" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition ${isGeneralAll ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                    All Projects
+                  </button>
+                  ${state.projectTags.map(pt => `
+                    <button onclick="switchView('projects', '${escapeHtml(pt.name)}')" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition ${pt.name === tagName ? getTagPillClass(pt.name) + ' ring-1 ring-purple-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">
+                      #${escapeHtml(pt.name)}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <button onclick="openNewTaskModal('${escapeHtml(defaultNewTaskTag)}', 'Backlog')" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>New Task</span>
+            </button>
+          </div>
+
+          ${isGeneralAll ? `
+            <!-- General Project Summary Cards (shown only in General Projects Overview) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${state.projectTags.map(pt => {
+                const pTasks = state.tasks.filter(t => t.projectTag === pt.name);
+                const pDone = pTasks.filter(t => t.status === 'Done').length;
+                const pPct = pTasks.length === 0 ? 0 : Math.round((pDone / pTasks.length) * 100);
+                return `
+                  <div onclick="switchView('projects', '${escapeHtml(pt.name)}')" class="bg-white rounded-2xl border border-slate-200/80 hover:border-purple-300 p-3.5 shadow-2xs cursor-pointer transition">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getTagPillClass(pt.name)}">${escapeHtml(pt.name)}</span>
+                      <span class="text-[11px] font-bold text-slate-700">${pPct}%</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 line-clamp-1 mb-2">${escapeHtml(pt.desc)}</p>
+                    <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div class="h-full bg-purple-500" style="width: ${pPct}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5">
+                      <span>${pTasks.length} total tasks</span>
+                      <span>View Board →</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80">
+            <div class="flex items-center gap-1.5">
+              <button onclick="state.projectViewMode = 'board'; saveState(); renderMainView();" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${state.projectViewMode === 'board' ? 'bg-purple-100 text-purple-800' : 'text-slate-600 hover:bg-slate-100'}">
+                <i data-lucide="kanban" class="w-3.5 h-3.5"></i>
+                <span>Board</span>
+              </button>
+              <button onclick="state.projectViewMode = 'list'; saveState(); renderMainView();" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${state.projectViewMode === 'list' ? 'bg-purple-100 text-purple-800' : 'text-slate-600 hover:bg-slate-100'}">
+                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                <span>List</span>
+              </button>
+              <button onclick="switchView('meetings')" class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span>MoM & Docs (${linkedMoMs.length})</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">Priority Filter:</span>
+              <select onchange="state.projectTagFilter = this.value; saveState(); renderMainView();" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none">
+                <option value="ALL" ${state.projectTagFilter === 'ALL' ? 'selected' : ''}>All Priorities</option>
+                <option value="Urgent" ${state.projectTagFilter === 'Urgent' ? 'selected' : ''}>Urgent</option>
+                <option value="High" ${state.projectTagFilter === 'High' ? 'selected' : ''}>High</option>
+                <option value="Medium" ${state.projectTagFilter === 'Medium' ? 'selected' : ''}>Medium</option>
+                <option value="Normal" ${state.projectTagFilter === 'Normal' ? 'selected' : ''}>Normal</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Split Workspace: Left Kanban/List (8 cols) + Right Isolated Gemini Assistant (4 cols) -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <div class="xl:col-span-8">
+              ${state.projectViewMode === 'board' ? `
+                <!-- 4-COLUMN PASTEL KANBAN BOARD -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  ${columns.map(col => {
+                    const colTasks = scopedTasks.filter(t => t.status === col.key && (state.projectTagFilter === 'ALL' || t.priority === state.projectTagFilter));
+                    return `
+                      <div
+                        class="kanban-dropzone ${col.bg} rounded-2xl border ${col.border} p-3 flex flex-col min-h-[430px] transition"
+                        ondragover="handleDragOver(event)"
+                        ondragleave="handleDragLeave(event)"
+                        ondrop="handleDropTask(event, '${col.key}')"
+                      >
+                        <div class="flex items-center justify-between mb-3 px-1">
+                          <span class="text-xs font-bold text-slate-800">${col.label}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${col.badge}">${colTasks.length}</span>
+                        </div>
+
+                        <div class="space-y-2.5 flex-1">
+                          ${colTasks.map(task => {
+                            const doneSubs = task.subtasks.filter(s => s.done).length;
+                            return `
+                              <div
+                                draggable="true"
+                                ondragstart="handleDragStart(event, '${task.id}')"
+                                onclick="openTaskDrawer('${task.id}')"
+                                class="bg-white rounded-xl border border-slate-200/80 hover:border-purple-400 p-3 shadow-2xs cursor-pointer transition group"
+                              >
+                                <div class="text-xs font-semibold text-slate-800 group-hover:text-purple-800 leading-snug">${escapeHtml(task.title)}</div>
+
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getPriorityBadgeClass(task.priority)}">${escapeHtml(task.priority)}</span>
+                                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getTagPillClass(task.projectTag)}">${escapeHtml(task.projectTag)}</span>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-2.5">
+                                  <i data-lucide="calendar" class="w-3 h-3"></i>
+                                  <span>${formatShortDate(task.startDate)} - ${formatShortDate(task.dueDate)}</span>
+                                </div>
+
+                                <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
+                                  <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                                    ${task.subtasks.length > 0 ? `<span class="flex items-center gap-1"><i data-lucide="check-square" class="w-3 h-3"></i> ${doneSubs}/${task.subtasks.length}</span>` : ''}
+                                    ${task.attachments.length > 0 ? `<span class="flex items-center gap-1"><i data-lucide="paperclip" class="w-3 h-3"></i> ${task.attachments.length}</span>` : ''}
+                                  </div>
+                                  <div class="w-5 h-5 rounded-full bg-purple-100 text-purple-800 text-[9px] font-bold flex items-center justify-center">
+                                    ${escapeHtml(task.assignee.charAt(0))}
+                                  </div>
+                                </div>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+
+                        <button
+                          onclick="openNewTaskModal('${escapeHtml(defaultNewTaskTag)}', '${col.key}')"
+                          class="mt-3 w-full py-2 rounded-xl bg-white/80 hover:bg-white text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200/70 transition"
+                        >
+                          + Add task
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `
+                <!-- LIST VIEW -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase">
+                        <th class="py-3 px-4">Task Name</th>
+                        <th class="py-3 px-3">Project</th>
+                        <th class="py-3 px-3">Status</th>
+                        <th class="py-3 px-3">Priority</th>
+                        <th class="py-3 px-3">Start → Due</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-xs">
+                      ${scopedTasks.map(task => `
+                        <tr onclick="openTaskDrawer('${task.id}')" class="hover:bg-purple-50/30 cursor-pointer transition">
+                          <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(task.title)}</td>
+                          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getTagPillClass(task.projectTag)}">${escapeHtml(task.projectTag)}</span></td>
+                          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(task.status)}">${task.status}</span></td>
+                          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getPriorityBadgeClass(task.priority)}">${task.priority}</span></td>
+                          <td class="py-3 px-3 text-slate-500">${formatShortDate(task.startDate)} → ${formatShortDate(task.dueDate)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </div>
+
+            <!-- RIGHT PANEL: ISOLATED CONTEXTUAL GEMINI AI ASSISTANT -->
+            <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col h-[520px]">
+              <div class="pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800">Gemini AI Assistant</h3>
+                    <p class="text-[11px] text-slate-500">Context: <span class="font-semibold text-purple-700">${isGeneralAll ? 'All Projects (General)' : escapeHtml(tagName)}</span></p>
+                  </div>
+                </div>
+                <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200/80 text-[10px] font-semibold text-purple-800">
+                  <i data-lucide="shield-check" class="w-3 h-3"></i>
+                  <span>${isGeneralAll ? `Cross-Project Context: ${scopedTasks.length} Tasks, ${linkedMoMs.length} MoMs` : `Isolated Context: ${scopedTasks.length} Tasks, ${linkedMoMs.length} MoMs`}</span>
+                </div>
+              </div>
+
+              <!-- Chat History -->
+              <div id="project-chat-messages" class="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1 text-xs">
+                ${chatHistory.map(msg => `
+                  <div class="p-3 rounded-2xl leading-relaxed ${msg.role === 'user' ? 'bg-purple-600 text-white ml-6 rounded-br-xs' : 'bg-slate-50 border border-slate-200/80 text-slate-700 mr-4 rounded-bl-xs'}">
+                    ${escapeHtml(msg.text).replace(/\n/g, '<br>')}
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Quick Prompt Chips & Input -->
+              <div class="pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap gap-1.5 mb-2.5">
+                  <button onclick="sendProjectGeminiPrompt('${escapeHtml(tagName)}', 'Summarize blockers & urgent tasks')" class="text-[10px] px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-800 border border-slate-200 font-medium transition">Summarize blockers</button>
+                  <button onclick="sendProjectGeminiPrompt('${escapeHtml(tagName)}', 'Draft status update summary')" class="text-[10px] px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-800 border border-slate-200 font-medium transition">Draft status update</button>
+                  <button onclick="sendProjectGeminiPrompt('${escapeHtml(tagName)}', 'What action items from MoM are still in Backlog?')" class="text-[10px] px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-800 border border-slate-200 font-medium transition">Check Backlog items</button>
+                </div>
+
+                <form onsubmit="handleProjectGeminiSubmit(event, '${escapeHtml(tagName)}')" class="flex items-center gap-2">
+                  <input
+                    id="project-gemini-input"
+                    type="text"
+                    placeholder="Ask Gemini about ${isGeneralAll ? 'all projects' : escapeHtml(tagName)}..."
+                    class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:bg-white"
+                  />
+                  <button type="submit" class="p-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 5: INTEGRATIONS & STEP-BY-STEP SETUP GUIDE
+    // =========================================================================
+    function renderIntegrationsView() {
+      const appsScriptCode = `function doGet() {
+  var events = CalendarApp.getDefaultCalendar().getEventsForDay(new Date());
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- 1. Google Calendar via Apps Script -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <i data-lucide="calendar" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800">1. Google Calendar</h3>
+                  <p class="text-[10px] text-slate-400">Tarik jadwal meeting hari ini tanpa server</p>
+                </div>
+              </div>
+              <ol class="text-[11px] text-slate-600 space-y-1 list-decimal pl-4">
+                <li>Buka <b>script.google.com</b> → New Project.</li>
+                <li>Paste kode di bawah → Deploy as <b>Web App</b> (Anyone).</li>
+                <li>Tempel Web App URL di sini:</li>
+              </ol>
+              <input
+                id="cfg-gcal-url"
+                type="url"
+                value="${escapeHtml(state.integrations.googleCalendarScriptUrl)}"
+                placeholder="https://script.google.com/macros/s/..."
+                class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200"
+              />
+            </div>
+
+            <!-- 2. Gemini AI API Key -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800">2. Gemini AI Key</h3>
+                  <p class="text-[10px] text-slate-400">Aktifkan AI sungguhan di tiap project tag</p>
+                </div>
+              </div>
+              <ol class="text-[11px] text-slate-600 space-y-1 list-decimal pl-4">
+                <li>Buka <b>aistudio.google.com</b> → Get API Key.</li>
+                <li>Tempel API Key di bawah (tersimpan lokal di browsermu):</li>
+              </ol>
+              <input
+                id="cfg-gemini-key"
+                type="password"
+                value="${escapeHtml(state.integrations.geminiApiKey)}"
+                placeholder="AIzaSy..."
+                class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200"
+              />
+            </div>
+
+            <!-- 3. Google Sign-In Lock (nilta.haris@99.co & niltaharis@gmail.com) -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800">3. Google Sign-In Lock</h3>
+                  <p class="text-[10px] text-slate-400">Khusus <b>nilta.haris@99.co</b> & <b>niltaharis@gmail.com</b></p>
+                </div>
+              </div>
+              <ol class="text-[11px] text-slate-600 space-y-1 list-decimal pl-4">
+                <li>Buka <b>console.cloud.google.com</b> → Credentials → Create OAuth Client ID (Web).</li>
+                <li>Isi domain websitemu di <i>Authorized JavaScript origins</i>, lalu tempel Client ID:</li>
+              </ol>
+              <input
+                id="cfg-google-client-id"
+                type="text"
+                value="${escapeHtml(state.integrations.googleClientId || '')}"
+                placeholder="123456789-xxxx.apps.googleusercontent.com"
+                class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200"
+              />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="saveIntegrationSettings()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition">
+              Save All Integrations
+            </button>
+          </div>
+
+          <!-- Copyable Google Apps Script Code Helper -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-bold text-slate-800">Kode Google Apps Script untuk Sinkronisasi Google Calendar</h4>
+              <button onclick="copyAppsScriptSnippet()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Copy Code</button>
+            </div>
+            <pre id="apps-script-code" class="text-[11px] bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto leading-relaxed">${escapeHtml(appsScriptCode)}</pre>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SLIDE-OVER TASK DETAIL DRAWER
+    // =========================================================================
+    function openTaskDrawer(taskId) {
+      activeDrawerTaskId = taskId;
+      const drawer = document.getElementById('task-drawer');
+      const backdrop = document.getElementById('task-drawer-backdrop');
+      renderTaskDrawerContent();
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeTaskDrawer() {
+      const drawer = document.getElementById('task-drawer');
+      const backdrop = document.getElementById('task-drawer-backdrop');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        activeDrawerTaskId = null;
+      }, 220);
+    }
+
+    function renderTaskDrawerContent() {
+      const task = state.tasks.find(t => t.id === activeDrawerTaskId);
+      if (!task) return;
+
+      const container = document.getElementById('task-drawer-content');
+      container.innerHTML = `
+        <!-- Drawer Top Header -->
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/60">
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span class="px-2.5 py-0.5 rounded-full font-semibold border ${getTagPillClass(task.projectTag)}">${escapeHtml(task.projectTag)}</span>
+            <span>/</span>
+            <span class="font-semibold text-slate-700">${escapeHtml(task.status)}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="deleteTask('${task.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Task">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+            <button onclick="closeTaskDrawer()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/70 transition">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+          <!-- Editable Title -->
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Task Title</label>
+            <input
+              type="text"
+              value="${escapeHtml(task.title)}"
+              onchange="updateTaskField('${task.id}', 'title', this.value)"
+              class="mt-1 w-full text-base font-bold text-slate-800 bg-slate-50/60 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:bg-white"
+            />
+          </div>
+
+          <!-- Metadata Grid (Status, Project Tag, Start Date, Due Date, Priority, Daily Sync) -->
+          <div class="grid grid-cols-2 gap-3 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/70">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status</label>
+              <select onchange="updateTaskField('${task.id}', 'status', this.value)" class="w-full text-xs font-semibold rounded-xl px-2.5 py-1.5 border ${getStatusBadgeClass(task.status)} focus:outline-none">
+                ${['Backlog', 'Selected', 'In Progress', 'Done'].map(s => `<option value="${s}" ${task.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Project Tag</label>
+              <select onchange="updateTaskField('${task.id}', 'projectTag', this.value)" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none">
+                ${state.projectTags.map(pt => `<option value="${escapeHtml(pt.name)}" ${task.projectTag === pt.name ? 'selected' : ''}>${escapeHtml(pt.name)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Start Date</label>
+              <input type="date" value="${escapeHtml(task.startDate)}" onchange="updateTaskField('${task.id}', 'startDate', this.value)" class="w-full text-xs font-medium bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Due Date</label>
+              <input type="date" value="${escapeHtml(task.dueDate)}" onchange="updateTaskField('${task.id}', 'dueDate', this.value)" class="w-full text-xs font-medium bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Priority</label>
+              <select onchange="updateTaskField('${task.id}', 'priority', this.value)" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none">
+                ${['Urgent', 'High', 'Medium', 'Normal'].map(p => `<option value="${p}" ${task.priority === p ? 'selected' : ''}>${p}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="flex items-end pb-1">
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" ${task.dailyChecklist ? 'checked' : ''} onchange="updateTaskField('${task.id}', 'dailyChecklist', this.checked)" class="w-4 h-4 rounded accent-purple-600" />
+                <span>Pin to Daily Checklist</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
+              <i data-lucide="align-left" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span>Description</span>
+            </label>
+            <textarea
+              rows="4"
+              placeholder="Write task background, acceptance criteria, or notes..."
+              onchange="updateTaskField('${task.id}', 'description', this.value)"
+              class="w-full text-xs text-slate-700 bg-slate-50/70 border border-slate-200 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-200 focus:bg-white"
+            >${escapeHtml(task.description)}</textarea>
+          </div>
+
+          <!-- Attached Files & Links -->
+          <div>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
+              <i data-lucide="paperclip" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span>Attached Files & Links</span>
+            </label>
+
+            <div class="space-y-1.5 mb-2.5">
+              ${task.attachments.length === 0 ? `<p class="text-[11px] text-slate-400 italic">No files or links attached yet.</p>` : task.attachments.map((att, idx) => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-blue-50/60 border border-blue-200/70 text-xs">
+                  <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-blue-800 font-medium hover:underline truncate">
+                    <i data-lucide="link" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">${escapeHtml(att.title)}</span>
+                  </a>
+                  <button onclick="removeTaskAttachment('${task.id}', ${idx})" class="text-slate-400 hover:text-rose-600">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <form onsubmit="handleAddAttachment(event, '${task.id}')" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="att-title-input" type="text" placeholder="Label (e.g. Figma v2)" class="sm:col-span-5 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-200" />
+              <input id="att-url-input" type="text" placeholder="https://... or file name" class="sm:col-span-5 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-200" />
+              <button type="submit" class="sm:col-span-2 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-semibold transition">+ Attach</button>
+            </form>
+          </div>
+
+          <!-- Subtasks / Checklist -->
+          <div>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span>Subtasks / Checklist</span>
+            </label>
+
+            <div class="space-y-1.5 mb-2.5">
+              ${task.subtasks.map(sub => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <label class="flex items-center gap-2.5 text-xs cursor-pointer flex-1">
+                    <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtask('${task.id}', '${sub.id}')" class="w-3.5 h-3.5 rounded accent-purple-600" />
+                    <span class="${sub.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(sub.text)}</span>
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+
+            <form onsubmit="handleAddSubtask(event, '${task.id}')" class="flex items-center gap-2">
+              <input id="new-subtask-input" type="text" placeholder="+ Add subtask..." class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-200" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Add</button>
+            </form>
+          </div>
+
+          <!-- Contextual Gemini AI for This Specific Task -->
+          <div class="bg-purple-50/70 rounded-2xl border border-purple-200/80 p-3.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-purple-800 mb-2">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Gemini AI (Task Context: ${escapeHtml(task.title)})</span>
+            </div>
+            <div id="task-drawer-ai-reply" class="text-xs text-slate-700 bg-white border border-purple-100 rounded-xl p-2.5 mb-2.5 leading-relaxed">
+              Siap membantu memecah subtasks atau merangkum detail untuk <b>${escapeHtml(task.title)}</b> (${escapeHtml(task.projectTag)}).
+            </div>
+            <form onsubmit="handleTaskDrawerGemini(event, '${task.id}')" class="flex items-center gap-2">
+              <input id="task-drawer-ai-input" type="text" placeholder="Ask Gemini about this task..." class="flex-1 text-xs bg-white border border-purple-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-300" />
+              <button type="submit" class="p-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // INTERACTIVE DATA MUTATIONS
+    // =========================================================================
+    function toggleDailyTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const currentlyDone = task.completedToday || task.status === 'Done';
+      if (currentlyDone) {
+        task.completedToday = false;
+        if (task.status === 'Done') task.status = 'In Progress';
+      } else {
+        task.completedToday = true;
+        task.status = 'Done';
+      }
+      saveState();
+      renderMainView();
+      renderSidebar();
+    }
+
+    function handleAddDailyChecklistTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('quick-daily-task-input');
+      const tagSelect = document.getElementById('quick-daily-task-tag');
+      const title = input.value.trim();
+      if (!title) return;
+
+      state.tasks.unshift({
+        id: 't' + Date.now(),
+        title,
+        projectTag: tagSelect ? tagSelect.value : state.activeProjectTag,
+        status: 'Backlog',
+        priority: 'Medium',
+        startDate: '2026-12-14',
+        dueDate: '2026-12-16',
+        dailyChecklist: true,
+        completedToday: false,
+        assignee: 'Aria',
+        description: '',
+        attachments: [],
+        subtasks: []
+      });
+      input.value = '';
+      saveState();
+      renderMainView();
+      renderSidebar();
+      showToast('Task added to Daily Checklist & Backlog!');
+    }
+
+    function updateTaskField(taskId, field, value) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task[field] = value;
+      if (field === 'status') {
+        task.completedToday = (value === 'Done');
+      }
+      saveState();
+      renderTaskDrawerContent();
+      renderMainView();
+      renderSidebar();
+    }
+
+    function deleteTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      closeTaskDrawer();
+      renderMainView();
+      renderSidebar();
+      showToast('Task deleted.');
+    }
+
+    function handleAddAttachment(e, taskId) {
+      e.preventDefault();
+      const titleEl = document.getElementById('att-title-input');
+      const urlEl = document.getElementById('att-url-input');
+      const title = titleEl.value.trim() || urlEl.value.trim();
+      const url = urlEl.value.trim() || '#';
+      if (!title) return;
+
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.attachments.push({ title, url });
+      saveState();
+      renderTaskDrawerContent();
+      renderMainView();
+      showToast('Attachment added!');
+    }
+
+    function removeTaskAttachment(taskId, idx) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.attachments.splice(idx, 1);
+      saveState();
+      renderTaskDrawerContent();
+      renderMainView();
+    }
+
+    function handleAddSubtask(e, taskId) {
+      e.preventDefault();
+      const input = document.getElementById('new-subtask-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.subtasks.push({ id: 'sub' + Date.now(), text, done: false });
+      saveState();
+      renderTaskDrawerContent();
+      renderMainView();
+    }
+
+    function toggleSubtask(taskId, subId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const sub = task.subtasks.find(s => s.id === subId);
+      if (sub) sub.done = !sub.done;
+      saveState();
+      renderTaskDrawerContent();
+      renderMainView();
+    }
+
+    // Drag & Drop Kanban
+    let draggedTaskId = null;
+    function handleDragStart(e, taskId) {
+      draggedTaskId = taskId;
+      e.dataTransfer.effectAllowed = 'move';
+    }
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+    function handleDropTask(e, newStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (!draggedTaskId) return;
+      const task = state.tasks.find(t => t.id === draggedTaskId);
+      if (task && task.status !== newStatus) {
+        task.status = newStatus;
+        task.completedToday = (newStatus === 'Done');
+        saveState();
+        renderMainView();
+        showToast(`Moved "${task.title}" to ${newStatus}`);
+      }
+      draggedTaskId = null;
+    }
+
+    // Brain Dump & Meetings
+    function handleAddBrainDumpNote(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('brain-dump-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      state.brainDumpNotes.unshift({ id: 'bd' + Date.now(), text });
+      input.value = '';
+      saveState();
+      renderMainView();
+      showToast('Saved to Quick Brain Dump (Synced across Today’s Focus & MoM)');
+    }
+
+    // Auto-bullet continuation when pressing Enter inside MoM Agenda Notes
+    function handleMoMEnterBullet(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        const ta = e.target;
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const val = ta.value;
+        const before = val.substring(0, start);
+        const lastLine = before.split('\n').pop();
+
+        // If current line starts with "• " or "- ", continue the bullet point on the new line
+        const bulletMatch = lastLine.match(/^(\s*[•\-]\s+)/);
+        if (bulletMatch) {
+          e.preventDefault();
+          const insertText = '\n' + bulletMatch[1];
+          ta.value = val.substring(0, start) + insertText + val.substring(end);
+          ta.selectionStart = ta.selectionEnd = start + insertText.length;
+          ta.dispatchEvent(new Event('input'));
+        }
+      }
+    }
+
+    function autoSaveMeetingText(meetingId, field, value) {
+      const m = state.meetings.find(item => item.id === meetingId);
+      if (!m) return;
+      m[field] = value;
+      saveState();
+    }
+
+    function deleteBrainDumpNote(id) {
+      state.brainDumpNotes = state.brainDumpNotes.filter(n => n.id !== id);
+      saveState();
+      renderMainView();
+    }
+
+    function insertBrainDumpToMoM(noteId) {
+      const note = state.brainDumpNotes.find(n => n.id === noteId);
+      const meeting = state.meetings.find(m => m.id === state.selectedMeetingId) || state.meetings[0];
+      if (!note || !meeting) return;
+      meeting.agendaNotes += `\n• [Draft Note] ${note.text}`;
+      saveState();
+      renderMainView();
+      showToast(`Inserted note into "${meeting.title}" MoM!`);
+    }
+
+    function openMeetingEditor(meetingId) {
+      state.selectedMeetingId = meetingId;
+      switchView('meetings');
+    }
+
+    function updateMeetingField(meetingId, field, value) {
+      const m = state.meetings.find(item => item.id === meetingId);
+      if (!m) return;
+      m[field] = value;
+      saveState();
+      renderMainView();
+    }
+
+    function convertActionItemToTask(meetingId, actionItemId) {
+      const meeting = state.meetings.find(m => m.id === meetingId);
+      if (!meeting) return;
+      const ai = meeting.actionItems.find(a => a.id === actionItemId);
+      if (!ai || ai.converted) return;
+
+      ai.converted = true;
+      state.tasks.unshift({
+        id: 't' + Date.now(),
+        title: ai.text,
+        projectTag: meeting.projectTag,
+        status: 'Backlog',
+        priority: 'High',
+        startDate: '2026-12-14',
+        dueDate: '2026-12-18',
+        dailyChecklist: true,
+        completedToday: false,
+        assignee: 'Nilta',
+        description: `Converted from MoM: ${meeting.title} (${meeting.date})`,
+        attachments: [],
+        subtasks: []
+      });
+      saveState();
+      renderMainView();
+      renderSidebar();
+      showToast(`Converted action item to ${meeting.projectTag} Backlog!`);
+    }
+
+    function handleAddActionItem(eOrId, maybeMeetingId) {
+      let meetingId = maybeMeetingId;
+      if (typeof eOrId === 'string') {
+        meetingId = eOrId;
+      } else if (eOrId && eOrId.preventDefault) {
+        eOrId.preventDefault();
+      }
+      const input = document.getElementById('new-action-item-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      const meeting = state.meetings.find(m => m.id === meetingId);
+      if (!meeting) return;
+      meeting.actionItems.push({ id: 'ai' + Date.now(), text, converted: false });
+      input.value = '';
+      saveState();
+      renderMainView();
+    }
+
+    function createNewMoM() {
+      const newId = 'm' + Date.now();
+      state.meetings.unshift({
+        id: newId,
+        title: 'New Sync Meeting',
+        projectTag: state.activeProjectTag || 'GTM',
+        date: 'Monday, Dec 14, 2026',
+        timeRange: '04:00 PM - 04:30 PM',
+        isToday: true,
+        status: 'Draft Needed',
+        meetUrl: 'https://meet.google.com',
+        attendees: ['Aria'],
+        agendaNotes: '• Discussion topic 1\n• Discussion topic 2',
+        keyDecisions: 'Decision 1: ',
+        actionItems: []
+      });
+      state.selectedMeetingId = newId;
+      switchView('meetings');
+      showToast('Created new MoM draft!');
+    }
+
+    // =========================================================================
+    // GEMINI AI CONTEXTUAL ENGINE (SUPPORTS REAL GEMINI API + SMART FALLBACK)
+    // =========================================================================
+    async function callGeminiAPI(systemPrompt, userPrompt) {
+      const apiKey = state.integrations.geminiApiKey;
+      if (!apiKey) return null;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: userPrompt }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+          })
+        });
+        const data = await response.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function sendProjectGeminiPrompt(tagName, promptText) {
+      if (!state.projectChats[tagName]) state.projectChats[tagName] = [];
+      state.projectChats[tagName].push({ role: 'user', text: promptText });
+      saveState();
+      renderMainView();
+
+      const isAll = tagName === 'ALL';
+      const tagTasks = isAll ? state.tasks : state.tasks.filter(t => t.projectTag === tagName);
+      const tagMoMs = isAll ? state.meetings : state.meetings.filter(m => m.projectTag === tagName);
+      const scopeLabel = isAll ? 'All Projects (General)' : tagName;
+      const contextSummary = `Project Scope: ${scopeLabel}. Tasks: ${tagTasks.map(t => `${t.title} [${t.projectTag}, ${t.status}, Priority: ${t.priority}, Due: ${t.dueDate}]`).join('; ')}. MoMs: ${tagMoMs.map(m => `${m.title}: ${m.keyDecisions}`).join('; ')}.`;
+
+      let reply = await callGeminiAPI(
+        `You are Nilta's project assistant strictly scoped to "${scopeLabel}". Answer concisely in Indonesian/English mix matching the user's style using only this context: ${contextSummary}`,
+        promptText
+      );
+
+      if (!reply) {
+        const lower = promptText.toLowerCase();
+        const backlogItems = tagTasks.filter(t => t.status === 'Backlog');
+        const urgentItems = tagTasks.filter(t => t.priority === 'Urgent' || t.priority === 'High');
+        if (lower.includes('update') || lower.includes('draft')) {
+          reply = `Draft Ringkasan Progres (${scopeLabel}):\n"Update progres ${scopeLabel}: ${tagTasks.filter(t => t.status === 'Done').length}/${tagTasks.length} tasks selesai. Fokus saat ini: ${tagTasks.filter(t => t.status === 'In Progress' || t.status === 'Selected').map(t => t.title).join(', ') || 'Persiapan backlog'}."`;
+        } else if (lower.includes('backlog')) {
+          reply = backlogItems.length > 0
+            ? `Item di Backlog ${scopeLabel} saat ini (${backlogItems.length}):\n${backlogItems.map((t, i) => `${i + 1}. ${t.title} [${t.projectTag}] (Due: ${formatShortDate(t.dueDate)})`).join('\n')}`
+            : `Semua item di ${scopeLabel} sudah dipindahkan dari Backlog!`;
+        } else {
+          reply = `Ringkasan Konteks ${scopeLabel}:\n• Total ${tagTasks.length} tasks (${urgentItems.length} High/Urgent).\n• Prioritas utama: ${urgentItems.map(t => t.title).join(', ') || 'Tidak ada blocker kritis'}.\n• Terhubung dengan ${tagMoMs.length} dokumen MoM.`;
+        }
+      }
+
+      state.projectChats[tagName].push({ role: 'ai', text: reply });
+      saveState();
+      renderMainView();
+      const chatBox = document.getElementById('project-chat-messages');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleProjectGeminiSubmit(e, tagName) {
+      e.preventDefault();
+      const input = document.getElementById('project-gemini-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendProjectGeminiPrompt(tagName, val);
+    }
+
+    async function sendQuickGeminiPrompt(promptText) {
+      state.quickChatMessages.push({ role: 'user', text: promptText });
+      saveState();
+      renderMainView();
+
+      const daily = getDailyChecklistItems();
+      const done = daily.filter(t => t.completedToday || t.status === 'Done').length;
+      const reply = await callGeminiAPI(
+        `You are Nilta's daily workspace assistant. Today's daily checklist completion: ${done}/${daily.length}.`,
+        promptText
+      ) || `Progres harianmu saat ini ${done}/${daily.length} selesai. Task prioritas yang masih berjalan: ${daily.filter(t => !(t.completedToday || t.status === 'Done')).map(t => t.title).join(', ') || 'Semua beres!'}.`;
+
+      state.quickChatMessages.push({ role: 'ai', text: reply });
+      saveState();
+      renderMainView();
+    }
+
+    function handleQuickGeminiSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('quick-gemini-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendQuickGeminiPrompt(val);
+    }
+
+    async function sendFocusGeminiPrompt(promptText) {
+      state.quickChatMessages.push({ role: 'user', text: promptText });
+      saveState();
+      renderMainView();
+
+      const daily = getDailyChecklistItems();
+      const pending = daily.filter(t => !(t.completedToday || t.status === 'Done'));
+      const todayMeetings = state.meetings.filter(m => m.isToday);
+      const context = `Pending tasks today: ${pending.map(t => `${t.title} [${t.projectTag}, ${t.priority}]`).join('; ')}. Meetings today: ${todayMeetings.map(m => `${m.title} (${m.timeRange})`).join('; ')}.`;
+
+      const aiReply = await callGeminiAPI(
+        `You are Nilta's personal daily focus coach. Create a clear, actionable, encouraging plan for her day in Indonesian based on her schedule and tasks: ${context}`,
+        promptText
+      );
+
+      const fallbackReply = `Rencana Fokus Hari Ini untuk Nilta:\n1. **Sesi Pagi (Deep Work):** Selesaikan "${pending[0]?.title || 'Review PR #402'}" sebelum meeting dimulai.\n2. **Sinkronisasi Meeting:** Ikuti ${todayMeetings.length} jadwal hari ini (${todayMeetings.map(m => m.title).join(', ')}) dan catat poin penting di MoM.\n3. **Sesi Sore:** Tuntaskan sisa ${pending.length} item checklist harianmu.`;
+
+      state.quickChatMessages.push({ role: 'ai', text: aiReply || fallbackReply });
+      saveState();
+      renderMainView();
+      const chatBox = document.getElementById('focus-chat-messages');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleFocusGeminiSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('focus-gemini-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendFocusGeminiPrompt(val);
+    }
+
+    async function runMoMHelperAction(meetingId, action) {
+      const m = state.meetings.find(item => item.id === meetingId);
+      const out = document.getElementById('mom-ai-output');
+      if (!m || !out) return;
+      out.classList.remove('hidden');
+      out.textContent = 'Gemini sedang memproses catatan rapat...';
+
+      if (action === 'summarize') {
+        const aiText = await callGeminiAPI('Summarize these meeting notes into 2 crisp bullet points.', m.agendaNotes);
+        out.innerHTML = `<b>Ringkasan MoM (${escapeHtml(m.projectTag)}):</b><br>${escapeHtml(aiText || '• Penyelerasan struktur board (Backlog, Selected, In Progress, Done) & detail task.\n• Sinkronisasi jadwal meeting dengan Google Calendar.')}`;
+      } else {
+        const extracted = 'Follow-up review timeline & konfirmasi PIC';
+        m.actionItems.push({ id: 'ai' + Date.now(), text: extracted, converted: false });
+        saveState();
+        renderMainView();
+        showToast('Extracted new Action Item from notes!');
+      }
+    }
+
+    async function handleTaskDrawerGemini(e, taskId) {
+      e.preventDefault();
+      const input = document.getElementById('task-drawer-ai-input');
+      const replyBox = document.getElementById('task-drawer-ai-reply');
+      const task = state.tasks.find(t => t.id === taskId);
+      const q = input.value.trim();
+      if (!q || !task || !replyBox) return;
+      input.value = '';
+      replyBox.textContent = 'Thinking...';
+
+      const aiRes = await callGeminiAPI(
+        `Help with this specific task: ${task.title} (${task.projectTag}). Description: ${task.description}`,
+        q
+      );
+      replyBox.textContent = aiRes || `Saran langkah untuk "${task.title}": 1) Pastikan start date (${formatShortDate(task.startDate)}) & attachment link sudah lengkap, 2) Pecah menjadi 2-3 subtasks kecil agar mudah dipantau di kolom ${task.status}.`;
+    }
+
+    // =========================================================================
+    // POMODORO TIMER CONTROLS
+    // =========================================================================
+    function togglePomodoro() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+      } else {
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            const el = document.getElementById('pomodoro-display');
+            if (el) {
+              const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+              const s = String(timerSeconds % 60).padStart(2, '0');
+              el.textContent = `${m}:${s}`;
+            }
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            showToast('Focus session complete! Great job Aria!');
+            renderMainView();
+          }
+        }, 1000);
+      }
+      renderMainView();
+    }
+
+    function setPomodoroMode(mode, minutes) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerMode = mode;
+      timerSeconds = minutes * 60;
+      renderMainView();
+    }
+
+    function resetPomodoro() {
+      const mins = timerMode === 'focus' ? 25 : timerMode === 'short' ? 5 : 15;
+      setPomodoroMode(timerMode, mins);
+    }
+
+    // =========================================================================
+    // MODALS (ADD PROJECT TAG, ADD TASK, ADD MEETING)
+    // =========================================================================
+    function closeCustomModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openAddProjectTagModal() {
+      const modal = document.getElementById('custom-modal');
+      const body = document.getElementById('custom-modal-body');
+      body.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-slate-800">Add Custom Project Tag</h3>
+          <button onclick="closeCustomModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="submitNewProjectTag(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tag Name (e.g. Q3 Launch, Growth Agent)</label>
+            <input id="new-ptag-name" type="text" required placeholder="Enter project tag name..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Badge Pastel Color</label>
+            <select id="new-ptag-color" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              <option value="purple">Pastel Purple</option>
+              <option value="amber">Pastel Amber</option>
+              <option value="rose">Pastel Rose</option>
+              <option value="teal">Pastel Teal</option>
+              <option value="blue">Pastel Blue</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeCustomModal()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">Create Tag</button>
+          </div>
+        </form>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function submitNewProjectTag(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-ptag-name').value.trim();
+      const color = document.getElementById('new-ptag-color').value;
+      if (!name) return;
+
+      if (!state.projectTags.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+        state.projectTags.push({
+          id: name,
+          name,
+          color,
+          desc: `Dedicated workspace and isolated Gemini AI context for ${name}.`
+        });
+        state.projectChats[name] = [
+          { role: 'ai', text: `Konteks aktif untuk **${name}**! Semua task dan MoM dengan tag ${name} akan terisolasi di sini.` }
+        ];
+      }
+      saveState();
+      closeCustomModal();
+      switchView('projects', name);
+      showToast(`Project tag "${name}" created!`);
+    }
+
+    function openNewTaskModal(defaultTag, defaultStatus = 'Backlog') {
+      const modal = document.getElementById('custom-modal');
+      const body = document.getElementById('custom-modal-body');
+      body.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-slate-800">Create New Task (${escapeHtml(defaultTag)})</h3>
+          <button onclick="closeCustomModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="submitNewTaskModal(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Task Title</label>
+            <input id="modal-task-title" type="text" required placeholder="e.g. Launch GTM Landing Page" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Project Tag</label>
+              <select id="modal-task-tag" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                ${state.projectTags.map(pt => `<option value="${escapeHtml(pt.name)}" ${pt.name === defaultTag ? 'selected' : ''}>${escapeHtml(pt.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Status Column</label>
+              <select id="modal-task-status" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                ${['Backlog', 'Selected', 'In Progress', 'Done'].map(s => `<option value="${s}" ${s === defaultStatus ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
+              <input id="modal-task-start" type="date" value="2026-12-14" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Due Date</label>
+              <input id="modal-task-due" type="date" value="2026-12-18" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input id="modal-task-daily" type="checkbox" checked class="w-4 h-4 rounded accent-purple-600" />
+            <span>Include in Today's Daily Checklist</span>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeCustomModal()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">Create Task</button>
+          </div>
+        </form>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function submitNewTaskModal(e) {
+      e.preventDefault();
+      const title = document.getElementById('modal-task-title').value.trim();
+      const projectTag = document.getElementById('modal-task-tag').value;
+      const status = document.getElementById('modal-task-status').value;
+      const startDate = document.getElementById('modal-task-start').value;
+      const dueDate = document.getElementById('modal-task-due').value;
+      const dailyChecklist = document.getElementById('modal-task-daily').checked;
+      if (!title) return;
+
+      state.tasks.unshift({
+        id: 't' + Date.now(),
+        title,
+        projectTag,
+        status,
+        priority: 'High',
+        startDate,
+        dueDate,
+        dailyChecklist,
+        completedToday: status === 'Done',
+        assignee: 'Aria',
+        description: '',
+        attachments: [],
+        subtasks: []
+      });
+      saveState();
+      closeCustomModal();
+      renderMainView();
+      renderSidebar();
+      showToast(`Added "${title}" to ${projectTag}!`);
+    }
+
+    function openAddMeetingModal() {
+      const modal = document.getElementById('custom-modal');
+      const body = document.getElementById('custom-modal-body');
+      body.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-slate-800">Schedule Meeting (Google Calendar)</h3>
+          <button onclick="closeCustomModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="submitNewMeetingModal(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Meeting Title</label>
+            <input id="modal-meet-title" type="text" required placeholder="e.g. GTM Weekly Sync" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Project Tag</label>
+              <select id="modal-meet-tag" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                ${state.projectTags.map(pt => `<option value="${escapeHtml(pt.name)}">${escapeHtml(pt.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Time Slot</label>
+              <input id="modal-meet-time" type="text" value="04:30 PM - 05:00 PM" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Google Meet URL</label>
+            <input id="modal-meet-url" type="url" value="https://meet.google.com" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeCustomModal()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Add to Calendar</button>
+          </div>
+        </form>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function submitNewMeetingModal(e) {
+      e.preventDefault();
+      const title = document.getElementById('modal-meet-title').value.trim();
+      const projectTag = document.getElementById('modal-meet-tag').value;
+      const timeRange = document.getElementById('modal-meet-time').value.trim();
+      const meetUrl = document.getElementById('modal-meet-url').value.trim() || 'https://meet.google.com';
+      if (!title) return;
+
+      state.meetings.unshift({
+        id: 'm' + Date.now(),
+        title,
+        projectTag,
+        date: 'Monday, Dec 14, 2026',
+        timeRange,
+        isToday: true,
+        status: 'Scheduled',
+        meetUrl,
+        attendees: ['Aria'],
+        agendaNotes: '• Agenda notes...',
+        keyDecisions: 'Decision 1: ',
+        actionItems: []
+      });
+      saveState();
+      closeCustomModal();
+      renderMainView();
+      showToast('Meeting added to Google Calendar schedule!');
+    }
+
+    // Integrations Save & Copy
+    function saveIntegrationSettings() {
+      state.integrations.googleCalendarScriptUrl = document.getElementById('cfg-gcal-url').value.trim();
+      state.integrations.geminiApiKey = document.getElementById('cfg-gemini-key').value.trim();
+      const clientIdEl = document.getElementById('cfg-google-client-id');
+      if (clientIdEl) {
+        state.integrations.googleClientId = clientIdEl.value.trim();
+      }
+      saveState();
+      renderSidebar();
+      showToast('Integrations saved!');
+
+      if (state.integrations.googleCalendarScriptUrl) {
+        syncRealGoogleCalendar();
+      }
+    }
+
+    async function syncRealGoogleCalendar() {
+      try {
+        const res = await fetch(state.integrations.googleCalendarScriptUrl);
+        const events = await res.json();
+        if (Array.isArray(events) && events.length > 0) {
+          events.forEach((ev, idx) => {
+            state.meetings.unshift({
+              id: 'gcal_' + Date.now() + idx,
+              title: ev.title || 'Google Calendar Event',
+              projectTag: state.activeProjectTag || 'GTM',
+              date: 'Monday, Dec 14, 2026',
+              timeRange: 'Synced',
+              isToday: true,
+              status: 'Scheduled',
+              meetUrl: ev.meetUrl || 'https://meet.google.com',
+              attendees: ['Aria'],
+              agendaNotes: '• Synced from Google Calendar',
+              keyDecisions: '',
+              actionItems: []
+            });
+          });
+          saveState();
+          renderMainView();
+          showToast(`Synced ${events.length} events from Google Calendar!`);
+        }
+      } catch (err) {
+        showToast('Saved URL (could not fetch events yet—verify Web App permissions).');
+      }
+    }
+
+    function copyAppsScriptSnippet() {
+      const code = document.getElementById('apps-script-code').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Google Apps Script copied to clipboard!');
+    }
+
+    function resetAllDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderSidebar();
+      renderMainView();
+      showToast('Workspace reset to default state.');
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    // GOOGLE SIGN-IN ACCESS LOCK (ONLY nilta.haris@99.co)
+    // =========================================================================
+    function decodeJwtPayload(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+          '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+        ).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      const payload = decodeJwtPayload(response.credential);
+      const errorBanner = document.getElementById('auth-error-banner');
+      if (!payload || !payload.email) {
+        if (errorBanner) {
+          errorBanner.textContent = 'Gagal membaca akun Google. Silakan coba lagi.';
+          errorBanner.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (payload.email.toLowerCase() !== ALLOWED_EMAIL) {
+        if (errorBanner) {
+          errorBanner.textContent = `Akses ditolak untuk ${payload.email}. Workspace ini hanya bisa diakses oleh ${ALLOWED_EMAIL}.`;
+          errorBanner.classList.remove('hidden');
+        }
+        return;
+      }
+
+      sessionStorage.setItem(AUTH_SESSION_KEY, payload.email.toLowerCase());
+      unlockWorkspaceScreen();
+      showToast(`Selamat datang kembali, ${payload.name || 'Nilta'}!`);
+    }
+
+    function loginWithAuthorizedPreview() {
+      sessionStorage.setItem(AUTH_SESSION_KEY, ALLOWED_EMAIL);
+      unlockWorkspaceScreen();
+      showToast(`Signed in as ${ALLOWED_EMAIL}`);
+    }
+
+    function lockWorkspaceSession() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      const lockScreen = document.getElementById('auth-lock-screen');
+      if (lockScreen) lockScreen.classList.remove('hidden');
+      initGoogleAccessLock();
+      showToast('Workspace dikunci.');
+    }
+
+    function unlockWorkspaceScreen() {
+      const lockScreen = document.getElementById('auth-lock-screen');
+      if (lockScreen) lockScreen.classList.add('hidden');
+    }
+
+    function initGoogleAccessLock() {
+      const verifiedEmail = sessionStorage.getItem(AUTH_SESSION_KEY);
+      if (verifiedEmail === ALLOWED_EMAIL) {
+        unlockWorkspaceScreen();
+        return;
+      }
+
+      const clientId = state.integrations.googleClientId;
+      const btnWrapper = document.getElementById('google-signin-btn-wrapper');
+      const fallbackBox = document.getElementById('google-signin-fallback');
+
+      if (clientId && window.google && window.google.accounts && btnWrapper) {
+        btnWrapper.innerHTML = '';
+        if (fallbackBox) fallbackBox.classList.add('hidden');
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse
+        });
+        window.google.accounts.id.renderButton(btnWrapper, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          width: 280
+        });
+      } else if (fallbackBox) {
+        fallbackBox.classList.remove('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    // GOOGLE SIGN-IN ACCESS LOCK (ONLY nilta.haris@99.co & niltaharis@gmail.com)
+    // =========================================================================
+    function decodeJwtPayload(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+          '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+        ).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      const payload = decodeJwtPayload(response.credential);
+      const errorBanner = document.getElementById('auth-error-banner');
+      if (!payload || !payload.email) {
+        if (errorBanner) {
+          errorBanner.textContent = 'Gagal membaca akun Google. Silakan coba lagi.';
+          errorBanner.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const emailLower = payload.email.toLowerCase();
+      if (!ALLOWED_EMAILS.includes(emailLower)) {
+        if (errorBanner) {
+          errorBanner.textContent = `Akses ditolak untuk ${payload.email}. Workspace ini hanya bisa diakses oleh ${ALLOWED_EMAILS.join(' atau ')}.`;
+          errorBanner.classList.remove('hidden');
+        }
+        return;
+      }
+
+      sessionStorage.setItem(AUTH_SESSION_KEY, emailLower);
+      unlockWorkspaceScreen(emailLower);
+      showToast(`Selamat datang kembali, ${payload.name || 'Nilta'}!`);
+    }
+
+    function loginWithAuthorizedPreview(email = 'nilta.haris@99.co') {
+      sessionStorage.setItem(AUTH_SESSION_KEY, email);
+      unlockWorkspaceScreen(email);
+      showToast(`Signed in as ${email}`);
+    }
+
+    function lockWorkspaceSession() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      const lockScreen = document.getElementById('auth-lock-screen');
+      if (lockScreen) lockScreen.classList.remove('hidden');
+      initGoogleAccessLock();
+      showToast('Workspace dikunci.');
+    }
+
+    function unlockWorkspaceScreen(email) {
+      const lockScreen = document.getElementById('auth-lock-screen');
+      if (lockScreen) lockScreen.classList.add('hidden');
+      const emailEl = document.getElementById('header-active-email');
+      if (emailEl && email) emailEl.textContent = email;
+    }
+
+    function initGoogleAccessLock() {
+      const verifiedEmail = sessionStorage.getItem(AUTH_SESSION_KEY);
+      if (verifiedEmail && ALLOWED_EMAILS.includes(verifiedEmail)) {
+        unlockWorkspaceScreen(verifiedEmail);
+        return;
+      }
+
+      const clientId = state.integrations.googleClientId;
+      const btnWrapper = document.getElementById('google-signin-btn-wrapper');
+      const fallbackBox = document.getElementById('google-signin-fallback');
+
+      if (clientId && window.google && window.google.accounts && btnWrapper) {
+        btnWrapper.innerHTML = '';
+        if (fallbackBox) fallbackBox.classList.add('hidden');
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse
+        });
+        window.google.accounts.id.renderButton(btnWrapper, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          width: 280
+        });
+      } else if (fallbackBox) {
+        fallbackBox.classList.remove('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderMainView();
+      initGoogleAccessLock();
+    });
+  </script>
+</body>
+</html>
